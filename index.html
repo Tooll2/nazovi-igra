@@ -1,0 +1,3668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Назови N — база тейков</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --card-hover: #1f2530;
+      --border: #2a3140;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 48px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .random-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .random-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .random-cat {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a5b4fc;
+      min-height: 1.1em;
+    }
+    .mode-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .mode-pill.bid {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .random-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      min-height: 2.6em;
+    }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .player-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .player-btn {
+      width: 100%;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 10px;
+      padding: 12px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .player-btn:active {
+      background: var(--accent);
+    }
+    .player-score {
+      font-size: 1.35rem;
+      color: #c7d2fe;
+    }
+    .player-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .player-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .toggle-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-box input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-box span {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      width: 100%;
+    }
+    button.primary:active, button.primary:hover {
+      background: var(--accent-hover);
+    }
+    .search {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .search::placeholder { color: var(--muted); }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .toolbar button {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .cat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .cat-header {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cat-header:hover {
+      background: var(--card-hover);
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .cat-list {
+      display: none;
+      margin: 0;
+      padding: 0 16px 14px 36px;
+      border-top: 1px solid var(--border);
+    }
+    .cat.open .cat-list {
+      display: block;
+    }
+    .cat-list li {
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(42, 49, 64, 0.55);
+      font-size: 0.95rem;
+    }
+    .cat-list li:last-child {
+      border-bottom: 0;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      display: none;
+    }
+
+    /* ── переключатель игр ── */
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { min-width: 0; }
+    .game-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .switch-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .switch-btn:hover { color: var(--text); }
+    .switch-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ── вторая игра: крокодил ── */
+    .krok-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .krok-box.time-low { border-color: rgba(239, 68, 68, 0.6); }
+    .krok-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .krok-cats {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a5b4fc;
+      min-height: 1.1em;
+    }
+    .krok-timer {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 12px;
+      padding: 2px 14px;
+      min-width: 72px;
+      text-align: center;
+    }
+    .krok-timer.time-low {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .krok-words {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      padding: 18px 8px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.07);
+      border: 1px dashed rgba(99, 102, 241, 0.3);
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+    .krok-words.placeholder {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--muted);
+      border-style: dashed;
+      background: transparent;
+      border-color: var(--border);
+    }
+    .krok-words .w {
+      display: inline-block;
+      padding: 2px 8px;
+    }
+    .krok-words .w.link {
+      color: #fcd34d;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+    }
+    .krok-meta {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.1em;
+      margin: 8px 0 4px;
+    }
+    .krok-actions { margin-bottom: 10px; }
+    .krok-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .krok-row button {
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .krok-row button:active { background: var(--card-hover); }
+    .krok-settings {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .krok-setting-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .krok-setting-title:first-child { margin-top: 0; }
+    .krok-tools button {
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 8px;
+      margin-left: 6px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip input {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+    .chip:has(input:checked) {
+      border-color: rgba(99, 102, 241, 0.55);
+      background: var(--accent-soft);
+      color: #c7d2fe;
+    }
+    .krok-pool {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .krok-pool.bad { color: #fca5a5; }
+
+    /* ── третья игра: обратная песня ── */
+    .rev-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .rev-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .rev-step {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a5b4fc;
+    }
+    .rev-timer {
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 10px;
+      padding: 3px 12px;
+      min-width: 64px;
+      text-align: center;
+    }
+    .rev-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .rev-step-dot {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg);
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rev-step-dot.done {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .rev-step-dot.current {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .rev-hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 8px 0;
+      min-height: 1.2em;
+    }
+    .rev-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #c7d2fe;
+      padding: 8px 0;
+    }
+    .rev-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .rev-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+    .rev-bar-fill.rec { background: #ef4444; }
+    .rev-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .rev-btns button { flex: 1 1 140px; }
+    .rev-btns button.primary { flex-basis: 100%; }
+    .rev-sub { margin: 4px 0 10px; }
+    .rev-sub button {
+      width: 100%;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 8px 10px;
+    }
+    .rev-chunks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .rev-chunk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .rev-chunk .n {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 18px;
+      text-align: center;
+    }
+    .rev-chunk button {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+    .rev-chunk button.rec {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .rev-chunk button.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .rev-chunk .tag {
+      font-size: 0.68rem;
+      color: #6ee7b7;
+      min-width: 0;
+    }
+    .rev-answer {
+      text-align: center;
+      padding: 16px 10px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.07);
+      border: 1px dashed rgba(99, 102, 241, 0.3);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .rev-answer strong { color: #fcd34d; }
+    .rev-settings {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .rev-setting-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .rev-setting-title:first-child { margin-top: 0; }
+    .rev-pool {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .rev-pool.bad { color: #fca5a5; }
+    .rev-rec-progress {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 4px 0 2px;
+    }
+    .rev-rec-bar {
+      height: 100%;
+      width: 0%;
+      background: #ef4444;
+      transition: width 0.08s linear;
+    }
+    .rev-warn {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <h1 id="gameTitle">Назови N — база тейков</h1>
+          <p class="subtitle" id="stats">20 категорий · 800 вопросов</p>
+        </div>
+        <div class="game-switch" role="tablist" aria-label="Выбор игры">
+          <button class="switch-btn active" id="tabGame1" type="button" role="tab" aria-selected="true">Назови N</button>
+          <button class="switch-btn" id="tabGame2" type="button" role="tab" aria-selected="false">Крокодил</button>
+          <button class="switch-btn" id="tabGame3" type="button" role="tab" aria-selected="false">Обратная песня</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══════════ ИГРА 1: НАЗОВИ N ══════════ -->
+    <div id="game1">
+    <div class="random-box">
+      <div class="random-meta">
+        <div class="random-cat" id="randomCat">Готов к игре</div>
+        <div class="mode-pill" id="randomMode">Режим: —</div>
+      </div>
+      <div class="random-text" id="randomText">Нажми кнопку ниже, чтобы вытянуть случайный тейк и режим игры.</div>
+      <button class="primary" id="randomBtn">Случайный тейк</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="player-card">
+        <button class="player-btn" id="p1AddBtn" type="button">
+          <span>Игрок 1</span>
+          <span class="player-score" id="p1Score">0</span>
+        </button>
+        <div class="player-actions">
+          <button id="p1SubBtn" type="button">-1</button>
+          <button id="p1ResetBtn" type="button">Сброс</button>
+        </div>
+      </div>
+      <div class="player-card">
+        <button class="player-btn" id="p2AddBtn" type="button">
+          <span>Игрок 2</span>
+          <span class="player-score" id="p2Score">0</span>
+        </button>
+        <div class="player-actions">
+          <button id="p2SubBtn" type="button">-1</button>
+          <button id="p2ResetBtn" type="button">Сброс</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="toggle-box" for="gamesToggle">
+      <input type="checkbox" id="gamesToggle" />
+      <span>Включить категорию «Игры» (200 тейков, субкультурная)</span>
+    </label>
+
+    <label class="toggle-box" for="cinemaToggle">
+      <input type="checkbox" id="cinemaToggle" />
+      <span>Включить категорию «Кино, сериалы и мультфильмы» (200 тейков, субкультурная)</span>
+    </label>
+
+    <label class="toggle-box" for="animeToggle">
+      <input type="checkbox" id="animeToggle" />
+      <span>Включить категорию «Аниме» (200 тейков, субкультурная)</span>
+    </label>
+
+    <label class="toggle-box" for="subcultureOnlyToggle">
+      <input type="checkbox" id="subcultureOnlyToggle" />
+      <span>Играть только субкультурно (только «Игры», «Кино» и «Аниме»)</span>
+    </label>
+
+    <input class="search" id="searchInput" type="search" placeholder="Поиск по слову (например: сыр, море, отпуск)..." />
+
+    <div class="toolbar">
+      <button id="expandAllBtn">Раскрыть все</button>
+      <button id="collapseAllBtn">Свернуть все</button>
+    </div>
+
+    <div id="categories"></div>
+    <div class="empty" id="emptyState">Ничего не найдено.</div>
+    </div><!-- /game1 -->
+
+    <!-- ══════════ ИГРА 2: КРОКОДИЛ ══════════ -->
+    <div id="game2" hidden>
+      <div class="krok-box">
+        <div class="krok-header">
+          <div class="krok-cats" id="krokCatLabel">Категория: —</div>
+          <div class="krok-timer" id="krokTimer">60</div>
+        </div>
+        <div class="krok-words" id="krokWords">
+          Нажми «Показать слово», чтобы вытянуть словосочетание для показа.
+        </div>
+        <div class="krok-meta" id="krokMeta"></div>
+        <div class="krok-actions">
+          <button class="primary" id="krokNextBtn" type="button">Показать слово</button>
+        </div>
+        <div class="krok-row">
+          <button id="krokGuessBtn" type="button">Угадали</button>
+          <button id="krokSkipBtn" type="button">Пропустить</button>
+          <button id="krokTimerBtn" type="button">Старт таймер</button>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="player-card">
+          <button class="player-btn" id="k1AddBtn" type="button">
+            <span>Угадано</span>
+            <span class="player-score" id="k1Score">0</span>
+          </button>
+          <div class="player-actions">
+            <button id="k1ResetBtn" type="button">Сброс</button>
+          </div>
+        </div>
+        <div class="player-card">
+          <button class="player-btn" id="k2AddBtn" type="button">
+            <span>Пропущено</span>
+            <span class="player-score" id="k2Score">0</span>
+          </button>
+          <div class="player-actions">
+            <button id="k2ResetBtn" type="button">Сброс</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="krok-settings">
+        <div class="krok-setting-title">Сколько слов в словосочетании</div>
+        <div class="chip-row" id="wordCountRow">
+          <label class="chip"><input type="checkbox" value="2" checked /><span>2 слова</span></label>
+          <label class="chip"><input type="checkbox" value="3" checked /><span>3 слова</span></label>
+          <label class="chip"><input type="checkbox" value="4" /><span>4 слова</span></label>
+          <label class="chip"><input type="checkbox" value="5" /><span>5 слов</span></label>
+        </div>
+
+        <div class="krok-setting-title">Длительность раунда</div>
+        <div class="chip-row" id="timeRow">
+          <label class="chip"><input type="radio" name="roundTime" value="30" /><span>30 сек</span></label>
+          <label class="chip"><input type="radio" name="roundTime" value="60" checked /><span>60 сек</span></label>
+          <label class="chip"><input type="radio" name="roundTime" value="90" /><span>90 сек</span></label>
+          <label class="chip"><input type="radio" name="roundTime" value="120" /><span>120 сек</span></label>
+        </div>
+
+        <div class="krok-setting-title">
+          Категории <span class="krok-tools"><button id="krokAllOn" type="button">Все вкл</button><button id="krokAllOff" type="button">Все выкл</button></span>
+        </div>
+        <div class="chip-row" id="krokCatRow"></div>
+        <div class="krok-pool" id="krokPoolInfo">В пуле: 0 словосочетаний</div>
+      </div>
+    </div><!-- /game2 -->
+
+    <!-- ══════════ ИГРА 3: ОБРАТНАЯ ПЕСНЯ ══════════ -->
+    <div id="game3" hidden>
+      <div class="rev-box" id="revBox">
+        <div class="rev-head">
+          <div class="rev-step" id="revStepLabel">Шаг 1 из 4</div>
+          <div class="rev-timer" id="revTimer">—</div>
+        </div>
+
+        <div class="rev-steps" id="revSteps">
+          <span class="rev-step-dot" data-dot="1">Записать</span>
+          <span class="rev-step-dot" data-dot="2">Слушать задом наперёд</span>
+          <span class="rev-step-dot" data-dot="3">Повторить</span>
+          <span class="rev-step-dot" data-dot="4">Ответ</span>
+        </div>
+
+        <!-- Шаг 1: запись оригинала -->
+        <div class="rev-pane" data-pane="1">
+          <div class="rev-hint" id="revRecordHint">Спой или наговори 5–8 секунд мелодии. Микрофон попросит разрешение.</div>
+          <div class="rev-big" id="revRecordTime">0.0 с</div>
+          <div class="rev-bar"><div class="rev-bar-fill" id="revRecordBar"></div></div>
+          <div class="rev-btns">
+            <button class="primary" id="revRecordBtn" type="button">Начать запись</button>
+            <button id="revStopBtn" type="button" disabled>Стоп</button>
+          </div>
+          <div class="rev-sub">
+            <button id="revDemoBtn" type="button">Демо без микрофона (синтезатор)</button>
+          </div>
+          <div class="rev-hint" id="revStatus"></div>
+        </div>
+
+        <!-- Шаг 2: слушать задом наперёд -->
+        <div class="rev-pane" data-pane="2" hidden>
+          <div class="rev-hint">
+            Песня перевёрнута задом наперёд. Слушай по кусочку или целиком — сколько угодно раз, по очереди.
+          </div>
+          <div class="rev-chunks" id="revChunks"></div>
+          <div class="rev-btns">
+            <button id="revRevealBtn" type="button">Показать, как звучит оригинал</button>
+            <button class="primary" id="revRepeatBtn" type="button">Готов повторять</button>
+          </div>
+        </div>
+
+        <!-- Шаг 3: повторить -->
+        <div class="rev-pane" data-pane="3" hidden>
+          <div class="rev-hint">
+            Повтори задом наперёд. Можно записывать кусочек за кусочком — сколько нужно, пока не попадёшь.
+          </div>
+          <div class="rev-chunks rev-chunks-rec" id="revRecChunks"></div>
+          <div class="rev-btns">
+            <button class="primary" id="revPlayOrigBtn" type="button">Слушать оригинал задом наперёд</button>
+            <button id="revCompareBtn" type="button">Сравнить с оригиналом</button>
+            <button id="revToAnswerBtn" type="button">Показать ответ</button>
+          </div>
+          <div class="rev-rec-progress"><div class="rev-rec-bar" id="revChunkBar"></div></div>
+          <div class="rev-hint" id="revCompareResult"></div>
+        </div>
+
+        <!-- Шаг 4: ответ -->
+        <div class="rev-pane" data-pane="4" hidden>
+          <div class="rev-answer" id="revAnswer"></div>
+          <div class="rev-btns">
+            <button id="revBackwardFullBtn" type="button">Слушать перевёрнутую</button>
+            <button id="revForwardBtn" type="button">Слушать обычную</button>
+            <button class="primary" id="revRestartBtn" type="button">Новая песня</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rev-settings">
+        <div class="rev-setting-title">Длина кусочка</div>
+        <div class="chip-row" id="revChunkRow">
+          <label class="chip"><input type="radio" name="chunkLen" value="2" /><span>2 сек</span></label>
+          <label class="chip"><input type="radio" name="chunkLen" value="3" checked /><span>3 сек</span></label>
+          <label class="chip"><input type="radio" name="chunkLen" value="4" /><span>4 сек</span></label>
+        </div>
+
+        <div class="rev-setting-title">Переворот</div>
+        <div class="chip-row" id="revModeRow">
+          <label class="chip"><input type="radio" name="revMode" value="whole" checked /><span>Целиком</span></label>
+          <label class="chip"><input type="radio" name="revMode" value="chunks" /><span>Кусочки задом наперёд</span></label>
+          <label class="chip"><input type="radio" name="revMode" value="both" /><span>Сначала целиком, потом кусочки</span></label>
+        </div>
+
+        <div class="rev-setting-title">Скорость</div>
+        <div class="chip-row" id="revSpeedRow">
+          <label class="chip"><input type="radio" name="revSpeed" value="0.75" /><span>Медленно</span></label>
+          <label class="chip"><input type="radio" name="revSpeed" value="1" checked /><span>Обычно</span></label>
+          <label class="chip"><input type="radio" name="revSpeed" value="1.5" /><span>Быстро</span></label>
+        </div>
+
+        <div class="rev-pool" id="revInfo">Микрофон не используется. Всё остаётся в браузере.</div>
+      </div>
+    </div><!-- /game3 -->
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        title: "1. Еда: блюда и ингредиенты",
+        items: [
+          "Назови виды сыра.",
+          "Назови виды пасты (макарон).",
+          "Назови виды орехов.",
+          "Назови виды съедобных и ядовитых грибов.",
+          "Назови виды ягод.",
+          "Назови виды цитрусовых фруктов.",
+          "Назови виды капусты.",
+          "Назови виды промысловой рыбы.",
+          "Назови виды морепродуктов (кроме рыбы).",
+          "Назови виды колбас и мясных деликатесов.",
+          "Назови классические соусы.",
+          "Назови специи и пряности.",
+          "Назови виды круп и каш.",
+          "Назови виды хлеба и несладкой выпечки.",
+          "Назови известные супы разных стран мира.",
+          "Назови классические виды пиццы.",
+          "Назови виды роллов и суши.",
+          "Назови блюда из картошки.",
+          "Назови разновидности пельменей и вареников в разных кухнях.",
+          "Назови классические торты и пирожные.",
+          "Назови виды листовой зелени и салатов.",
+          "Назови виды бобовых культур.",
+          "Назови виды корнеплодов (кроме картошки).",
+          "Назови косточковые фрукты.",
+          "Назови тропические фрукты.",
+          "Назови сухофрукты.",
+          "Назови виды растительных масел.",
+          "Назови виды уксуса.",
+          "Назови виды мёда (по растениям).",
+          "Назови виды варенья и джемов.",
+          "Назови виды шоколада и конфет.",
+          "Назови виды мороженого и десертов на его основе.",
+          "Назови популярные начинки для блинов.",
+          "Назови популярные начинки для пирожков.",
+          "Назови блюда из яиц.",
+          "Назови виды стейков и способов прожарки мяса.",
+          "Назови традиционные русские салаты.",
+          "Назови популярные блюда уличной еды (стритфуда).",
+          "Назови виды фастфуда в бургерных.",
+          "Назови виды чипсов и солёных снеков (по вкусу или типу)."
+        ]
+      },
+      {
+        title: "2. Напитки и кофейня",
+        items: [
+          "Назови виды кофе в меню кофейни.",
+          "Назови виды и сорта чая.",
+          "Назови классические алкогольные коктейли.",
+          "Назови крепкие алкогольные напитки.",
+          "Назови стили и сорта пива.",
+          "Назови сорта винограда для виноделия.",
+          "Назови популярные бренды газировок и лимонадов.",
+          "Назови виды фруктовых и овощных соков.",
+          "Назови кисломолочные продукты и напитки.",
+          "Назови безалкогольные горячие напитки (кроме чая и кофе).",
+          "Назови бренды энергетических напитков.",
+          "Назови марки минеральной воды.",
+          "Назови популярные сиропы для кофе и коктейлей.",
+          "Назови известные виды ликёров.",
+          "Назови виды вермутов и биттеров.",
+          "Назови национальные напитки разных стран мира.",
+          "Назови виды растительного (альтернативного) молока.",
+          "Назови ингредиенты для классического глинтвейна.",
+          "Назови популярные добавки и топпинги для бабл-ти.",
+          "Назови виды игристых вин.",
+          "Назови способы заваривания кофе (турка, френч-пресс и т.д.).",
+          "Назови популярные травяные сборы и фиточаи.",
+          "Назови безалкогольные коктейли (моктейли).",
+          "Назови ингредиенты для домашнего лимонада.",
+          "Назови виды кваса и морсов.",
+          "Назови популярные вкусы молочных коктейлей.",
+          "Назови виды смузи по основным ингредиентам.",
+          "Назови виды сидра и слабоалкогольных напитков.",
+          "Назови известные шотландские и ирландские бренды виски.",
+          "Назови классические закуски к пенному.",
+          "Назови классические закуски к вину.",
+          "Назови виды бокалов для разных напитков.",
+          "Назови добавки, которые кладут в горячий чай.",
+          "Назови виды какао и напитков на его основе.",
+          "Назови популярные бренды растворимого кофе.",
+          "Назови виды компотов и киселей.",
+          "Назови виды настоек и наливок.",
+          "Назови популярные бренды бутилированной питьевой воды.",
+          "Назови ингредиенты для коктейля «Кровавая Мэри» или «Мохито».",
+          "Назови виды десертных и креплёных вин."
+        ]
+      },
+      {
+        title: "3. География: страны и города",
+        items: [
+          "Назови страны, которые граничат с Россией.",
+          "Назови столицы стран Южной Америки.",
+          "Назови страны Скандинавии и Балтии.",
+          "Назови островные государства мира.",
+          "Назови карликовые государства Европы.",
+          "Назови страны Африки.",
+          "Назови страны Юго-Восточной Азии.",
+          "Назови страны Ближнего Востока.",
+          "Назови штаты США.",
+          "Назови крупнейшие города Канады.",
+          "Назови республики в составе России.",
+          "Назови города-миллионники России.",
+          "Назови крупные города Италии.",
+          "Назови крупные города Германии.",
+          "Назови крупные города Испании.",
+          "Назови крупные города Японии.",
+          "Назови страны, у которых нет выхода к морю.",
+          "Назови страны, через которые проходит экватор.",
+          "Назови бывшие республики СССР.",
+          "Назови мировые валюты.",
+          "Назови города «Золотого кольца» России.",
+          "Назови крупные города Китая.",
+          "Назови крупные города Франции.",
+          "Назови крупные города Великобритании.",
+          "Назови крупные города Турции.",
+          "Назови страны Центральной Азии.",
+          "Назови страны Восточной Европы.",
+          "Назови страны Бенилюкса и Альпийского региона.",
+          "Назови штаты или города Австралии.",
+          "Назови города Бразилии и Аргентины.",
+          "Назови известные портовые города мира.",
+          "Назови столицы, которые не являются крупнейшими городами своих стран.",
+          "Назови страны с левосторонним движением.",
+          "Назови страны, где официальным языком является испанский.",
+          "Назови страны, где официальным языком является французский.",
+          "Назови страны, где официальным языком является португальский.",
+          "Назови области и края России.",
+          "Назови города на реке Волга.",
+          "Назови самые густонаселённые страны мира (топ-20).",
+          "Назови страны Карибского бассейна."
+        ]
+      },
+      {
+        title: "4. Природа: моря, горы и стихии",
+        items: [
+          "Назови моря (не океаны).",
+          "Назови крупные морские проливы.",
+          "Назови крупнейшие реки мира.",
+          "Назови крупнейшие озёра мира.",
+          "Назови известные пустыни мира.",
+          "Назови горные системы и хребты.",
+          "Назови известные вулканы.",
+          "Назови крупнейшие острова мира.",
+          "Назови крупные полуострова мира.",
+          "Назови известные водопады мира.",
+          "Назови природные зоны (биомы) Земли.",
+          "Назови виды атмосферных осадков и облаков.",
+          "Назови драгоценные и полудрагоценные камни.",
+          "Назови цветные и драгоценные металлы.",
+          "Назови горные породы и минералы.",
+          "Назови породы деревьев.",
+          "Назови популярные комнатные растения.",
+          "Назови полевые и садовые цветы.",
+          "Назови ядовитые растения.",
+          "Назови виды стихийных бедствий.",
+          "Назови крупнейшие реки России.",
+          "Назови высокие горные вершины (выше 4000 м).",
+          "Назови известные архипелаги (группы островов).",
+          "Назови известные морские заливы и бухты.",
+          "Назови виды хвойных деревьев и кустарников.",
+          "Назови лекарственные травы и растения.",
+          "Назови садовые кустарники.",
+          "Назови виды мхов, папоротников и водорослей.",
+          "Назови виды ветров (бриз, муссон и т.д.).",
+          "Назови виды почв и грунтов.",
+          "Назови известные пещеры и каньоны мира.",
+          "Назови известные гейзеры и термальные источники.",
+          "Назови виды льда и снежных образований (айсберг, наст и т.д.).",
+          "Назови оптические явления в природе (радуга, гало и т.д.).",
+          "Назови виды лесов (тайга, сельва и т.д.).",
+          "Назови знаменитые заповедники и национальные парки мира.",
+          "Назови части речной системы (исток, дельта и т.д.).",
+          "Назови виды береговой линии (фьорд, лагуна и т.д.).",
+          "Назови сезонные явления природы.",
+          "Назови виды сорняков на огороде."
+        ]
+      },
+      {
+        title: "5. Животный мир",
+        items: [
+          "Назови породы собак.",
+          "Назови породы кошек.",
+          "Назови породы лошадей.",
+          "Назови виды попугаев.",
+          "Назови хищных птиц.",
+          "Назови водоплавающих и нелетающих птиц.",
+          "Назови диких представителей семейства кошачьих.",
+          "Назови виды медведей.",
+          "Назови виды обезьян и приматов.",
+          "Назови сумчатых животных.",
+          "Назови виды грызунов.",
+          "Назови морских млекопитающих и китообразных.",
+          "Назови виды акул.",
+          "Назови виды змей.",
+          "Назови виды ящериц и рептилий.",
+          "Назови виды насекомых-вредителей или опылителей.",
+          "Назови виды бабочек и мотыльков.",
+          "Назови виды пауков и скорпионов.",
+          "Назови виды сельскохозяйственных животных.",
+          "Назови виды динозавров и вымерших животных.",
+          "Назови виды оленей и парнокопытных.",
+          "Назови представителей семейства псовых (кроме домашних собак).",
+          "Назови виды черепах.",
+          "Назови виды лягушек и земноводных.",
+          "Назови ночных животных.",
+          "Назови животных Арктики и Антарктики.",
+          "Назови животных африканской саванны.",
+          "Назови животных австралийской фауны.",
+          "Назови животных, впадающих в зимнюю спячку.",
+          "Назови певчих и лесных птиц.",
+          "Назови виды жуков.",
+          "Назови виды ракообразных и моллюсков.",
+          "Назови виды медуз и коралловых обитателей.",
+          "Назови домашних птиц (фермерских).",
+          "Назови виды куньих (хорёк, норка и т.д.).",
+          "Назови виды антилоп и газелей.",
+          "Назови виды летучих мышей и рукокрылых.",
+          "Назови виды пресноводных рыб.",
+          "Назови животных из Красной книги.",
+          "Назови гибриды животных (мул, лигр и т.д.)."
+        ]
+      },
+      {
+        title: "6. Повседневная жизнь и город",
+        items: [
+          "Назови отделы в крупном супермаркете.",
+          "Назови вещи, которые обычно лежат у человека в карманах или сумке.",
+          "Назови городские заведения и организации (банк, почта и т.д.).",
+          "Назови виды жилой недвижимости (квартира, таунхаус и т.д.).",
+          "Назови комнаты и функциональные зоны в доме.",
+          "Назови виды сумок, рюкзаков и чемоданов.",
+          "Назови личные документы гражданина.",
+          "Назови услуги, которые можно найти в торговом центре.",
+          "Назови типы кафе и заведений общепита (бистро, кофейня и т.д.).",
+          "Назови элементы городской улицы (фонарь, бордюр и т.д.).",
+          "Назови городские экстренные и коммунальные службы.",
+          "Назови виды парков и зон отдыха в городе.",
+          "Назови способы безналичной и наличной оплаты.",
+          "Назови виды почтовых и курьерских отправлений.",
+          "Назови виды очередей и мест ожидания.",
+          "Назови привычные утренние дела перед выходом из дома.",
+          "Назови привычные вечерние дела перед сном.",
+          "Назови виды уличных вывесок и указателей.",
+          "Назови вещи, которые люди чаще всего теряют или забывают.",
+          "Назови причины, по которым люди вызывают мастера на дом.",
+          "Назови виды городских рынков и ярмарок.",
+          "Назови вещи, которые берут с собой на прогулку с собакой.",
+          "Назови виды проездных билетов и пропусков.",
+          "Назови типы лифтов, лестниц и переходов в городе.",
+          "Назови виды уличной мебели и малых архитектурных форм.",
+          "Назови бытовые дела, которые делают по выходным.",
+          "Назови виды городских мостов и набережных.",
+          "Назови причины позвонить в управляющую компанию.",
+          "Назови вещи на прикроватной тумбочке.",
+          "Назови вещи в прихожей у входной двери.",
+          "Назови способы добраться на работу или учёбу.",
+          "Назови виды уличных киосков и ларьков.",
+          "Назови типы парковок и дворов.",
+          "Назови места в городе, где всегда нужно соблюдать тишину.",
+          "Назови вещи, которые проверяют перед выходом из квартиры.",
+          "Назови виды городских памятников и скульптур.",
+          "Назови услуги в салоне красоты или барбершопе.",
+          "Назови услуги в химчистке и ателье.",
+          "Назови причины пойти в МФЦ.",
+          "Назови вещи, которые обычно лежат в бардачке или при входе на случай дождя."
+        ]
+      },
+      {
+        title: "7. Путешествия, туризм и отдых",
+        items: [
+          "Назови вещи, которые обязательно кладут в чемодан в отпуск.",
+          "Назови популярные туристические страны мира.",
+          "Назови всемирно известные достопримечательности (Эйфелева башня и т.д.).",
+          "Назови виды отелей и жилья для туристов (хостел, глэмпинг и т.д.).",
+          "Назови популярные сувениры, которые везут из поездок.",
+          "Назови виды пляжных развлечений и отдыха у воды.",
+          "Назови виды туризма (экотуризм, гастротуризм и т.д.).",
+          "Назови известные мировые музеи.",
+          "Назови знаменитые площади и главные улицы мира.",
+          "Назови знаменитые мосты мира.",
+          "Назови популярные курорты России.",
+          "Назови популярные зарубежные пляжные курорты.",
+          "Назови известные горнолыжные курорты.",
+          "Назови документы, которые могут понадобиться в заграничной поездке.",
+          "Назови вещи, которые берут в ручную кладь в долгую дорогу.",
+          "Назови виды экскурсий (обзорная, гастрономическая и т.д.).",
+          "Назови системы питания в отелях (завтраки, всё включено и т.д.).",
+          "Назови вещи в стандартном гостиничном номере.",
+          "Назови национальные блюда, которые туристы пробуют в разных странах.",
+          "Назови вещи, которые берут на пляж.",
+          "Назови популярные направления для круизов.",
+          "Назови известные замки и дворцы мира.",
+          "Назови природные чудеса света, куда едут туристы.",
+          "Назови способы провести выходные на природе.",
+          "Назови вещи, которые берут в поход с палатками.",
+          "Назови виды туристических маршрутов.",
+          "Назови популярные приложения и сервисы для путешественников.",
+          "Назови трудности, с которыми можно столкнуться в поездке.",
+          "Назови виды аквапарков и водных аттракционов.",
+          "Назови типы номеров в отелях (стандарт, люкс и т.д.).",
+          "Назови вещи, которые обычно покупают в дьюти-фри.",
+          "Назови знаменитые небоскрёбы и смотровые площадки мира.",
+          "Назови знаменитые фонтаны и парки мира.",
+          "Назови виды детских лагерей и баз отдыха.",
+          "Назови вещи для комфортного сна в дороге.",
+          "Назови известные паломнические и исторические маршруты.",
+          "Назови виды сафари и экскурсий к диким животным.",
+          "Назови вещи, которые берут в горы зимой.",
+          "Назови популярные города для гастрономического туризма.",
+          "Назови признаки хорошего отеля или квартиры для аренды."
+        ]
+      },
+      {
+        title: "8. Семья, праздники и традиции",
+        items: [
+          "Назови степени родства и членов семьи (шурин, тёща и т.д.).",
+          "Назови главные атрибуты Нового года.",
+          "Назови традиционные блюда новогоднего стола.",
+          "Назови универсальные подарки на день рождения.",
+          "Назови классические свадебные традиции и обряды.",
+          "Назови весенние и летние народные праздники.",
+          "Назови атрибуты и традиции Масленицы и Пасхи.",
+          "Назови цветы, которые принято дарить в букетах.",
+          "Назови популярные начинки для праздничных тортов.",
+          "Назови виды праздничного декора и украшений.",
+          "Назови классические тосты и поводы поднять бокал.",
+          "Назови виды открыток и способов поздравления.",
+          "Назови вещи, которые берут на семейный пикник.",
+          "Назови популярные конкурсы и активности на вечеринке.",
+          "Назови классические костюмы на маскарад или Хэллоуин.",
+          "Назови известные народные приметы и суеверия.",
+          "Назови традиционные семейные ценности и ритуалы.",
+          "Назови детские праздники и утренники.",
+          "Назови поводы собраться всей семьёй.",
+          "Назови подарки, которые дарят на новоселье.",
+          "Назови подарки, которые обычно дарят детям.",
+          "Назови виды свечей и фейерверков для праздника.",
+          "Назови традиционные обряды встречи гостей.",
+          "Назови юбилейные круглые даты и важные вехи жизни.",
+          "Назови популярные форматы празднования дня рождения.",
+          "Назови традиционные русские гуляния и забавы.",
+          "Назови виды сувенирных наград и грамот для конкурсов.",
+          "Назови блюда, которые готовят на мангале на природе.",
+          "Назови виды упаковки для подарков.",
+          "Назови семейные архивные вещи, которые хранят годами.",
+          "Назови традиционные цвета разных праздников.",
+          "Назови известные пословицы о семье и дружбе.",
+          "Назови виды домашней выпечки к приходу гостей.",
+          "Назови способы устроить романтический вечер.",
+          "Назови традиции проводов зимы или встречи весны.",
+          "Назови вещи, которые дарят коллегам на праздники.",
+          "Назови роли гостей на свадьбе (свидетель, тамада и т.д.).",
+          "Назови причины сделать неожиданный сюрприз близкому.",
+          "Назови настольные и словесные игры для семейного вечера.",
+          "Назови традиции разных стран на Новый год."
+        ]
+      },
+      {
+        title: "9. Деньги, работа и покупки",
+        items: [
+          "Назови основные банковские услуги для обычных людей.",
+          "Назови основные статьи расходов семейного бюджета.",
+          "Назови способы сэкономить деньги в быту.",
+          "Назови предметы офисной канцелярии.",
+          "Назови виды скидок, акций и программ лояльности.",
+          "Назови популярные причины опоздания на работу или встречу.",
+          "Назови основные источники личного дохода.",
+          "Назови известные сети продуктовых супермаркетов.",
+          "Назови товары, которые обычно лежат прямо у кассы.",
+          "Назови виды договоров и деловых бумаг.",
+          "Назови способы доставки покупок из магазинов.",
+          "Назови виды коммерческой и жилой недвижимости.",
+          "Назови вещи, которые обычно стоят на офисном столе.",
+          "Назови форматы рекламы (наружная, баннерная и т.д.).",
+          "Назови крупнейшие мировые бренды и корпорации на слуху.",
+          "Назови виды банковских карт и электронных кошельков.",
+          "Назови виды премий, бонусов и поощрений на работе.",
+          "Назови форматы занятости и графика работы (удалёнка, вахта и т.д.).",
+          "Назови виды налогов и обязательных сборов.",
+          "Назови виды страхования (ОСАГО, ДМС и т.д.).",
+          "Назови вещи, которые обязательно проверяют при покупке товара.",
+          "Назови причины, по которым товар можно вернуть в магазин.",
+          "Назови известные сети магазинов электроники и бытовой техники.",
+          "Назови известные сети магазинов одежды и обуви.",
+          "Назови известные сети строительных и хозяйственных гипермаркетов.",
+          "Назови этапы устройства на новую работу.",
+          "Назови разделы стандартного резюме.",
+          "Назови способы инвестирования и сбережения денег.",
+          "Назови виды чеков, квитанций и платёжных документов.",
+          "Назови причины взять кредит или рассрочку.",
+          "Назови популярные подписки, за которые люди платят каждый месяц.",
+          "Назови критерии выбора хорошего работодателя.",
+          "Назови виды корпоративных мероприятий.",
+          "Назови вещи, которые покупают на распродажах в «Чёрную пятницу».",
+          "Назови виды подарков от компаний партнёрам (мерч).",
+          "Назови офисные помещения и зоны (переговорка, кухня и т.д.).",
+          "Назови причины сменить место работы.",
+          "Назови виды ценников и маркировки на товарах.",
+          "Назови популярные способы оплаты коммунальных услуг.",
+          "Назови вещи, на которых не стоит экономить."
+        ]
+      },
+      {
+        title: "10. IT, интернет и гаджеты",
+        items: [
+          "Назови популярные интернет-браузеры.",
+          "Назови популярные мессенджеры и социальные сети.",
+          "Назови известные бренды смартфонов.",
+          "Назови сервисы компании Google, которыми пользуются каждый день.",
+          "Назови известные продукты компании Apple.",
+          "Назови популярные форматы файлов (PDF, MP3, JPEG и т.д.).",
+          "Назови популярные видео- и музыкальные сервисы.",
+          "Назови крупные маркетплейсы и интернет-магазины.",
+          "Назови популярные банковские и платёжные приложения.",
+          "Назови известные нейросети и ИИ-сервисы.",
+          "Назови популярные носимые гаджеты и умные устройства для дома.",
+          "Назови полезные функции современного смартфона.",
+          "Назови популярные виды онлайн-мошенничества.",
+          "Назови разделы настроек в любом телефоне.",
+          "Назови популярные облачные хранилища для фото и файлов.",
+          "Назови известные программы для видеозвонков.",
+          "Назови известные навигаторы и картографические сервисы.",
+          "Назови сервисы для заказа такси и доставки еды.",
+          "Назови популярные приложения для чтения, заметок и списков дел.",
+          "Назови кнопки и клавиши на компьютерной клавиатуре.",
+          "Назови способы разблокировки смартфона.",
+          "Назови виды уведомлений на экране телефона.",
+          "Назови элементы интерфейса любого сайта (шапка, подвал и т.д.).",
+          "Назови популярные смайлики и реакции в переписке.",
+          "Назови виды интернет-рекламы и всплывающих окон.",
+          "Назови причины, по которым быстро садится батарея телефона.",
+          "Назови способы защитить свои аккаунты в интернете.",
+          "Назови популярные форматы контента в интернете (подкаст, рилс и т.д.).",
+          "Назови известные поисковые системы.",
+          "Назови популярные онлайн-переводчики и словари.",
+          "Назови аксессуары для смартфона (чехол, пауэрбанк и т.д.).",
+          "Назови виды принтеров, сканеров и офисной оргтехники.",
+          "Назови способы передачи файлов с телефона на компьютер.",
+          "Назови популярные сервисы объявлений и поиска жилья.",
+          "Назови причины, по которым пропадает домашний Wi-Fi.",
+          "Назови виды компьютерных мышек и ковриков.",
+          "Назови популярные голосовые помощники.",
+          "Назови виды экранов и дисплеев (монитор, проектор и т.д.).",
+          "Назови известные онлайн-энциклопедии и базы знаний.",
+          "Назови вещи, которые люди чаще всего гуглят."
+        ]
+      },
+      {
+        title: "11. Музыка и звук",
+        items: [
+          "Назови струнные музыкальные инструменты.",
+          "Назови духовые музыкальные инструменты.",
+          "Назови ударные музыкальные инструменты.",
+          "Назови клавишные музыкальные инструменты.",
+          "Назови музыкальные жанры и поджанры.",
+          "Назови культовые зарубежные рок-группы.",
+          "Назови известных русскоязычных певцов и певиц.",
+          "Назови известных классических композиторов.",
+          "Назови известные зарубежные поп-группы.",
+          "Назови известные российские рок-группы.",
+          "Назови виды парных и бальных танцев.",
+          "Назови стили уличных и современных танцев.",
+          "Назови известные песни группы «Кино».",
+          "Назови известные песни группы «Король и Шут».",
+          "Назови известные хиты Майкла Джексона.",
+          "Назови известные хиты группы Queen.",
+          "Назови известные новогодние и зимние песни.",
+          "Назови известные музыкальные фестивали мира и России.",
+          "Назови певческие голоса (сопрано, бас и т.д.).",
+          "Назови народные музыкальные инструменты разных стран.",
+          "Назови названия семи нот и музыкальных знаков.",
+          "Назови виды музыкальных коллективов (дуэт, квартет, оркестр и т.д.).",
+          "Назови популярные детские песни, которые знают все.",
+          "Назови известные военные и патриотические песни.",
+          "Назови песни, которые часто поют в караоке.",
+          "Назови известные классические произведения (Лунная соната, Времена года и т.д.).",
+          "Назови известные балеты и оперы.",
+          "Назови типы наушников и колонок.",
+          "Назови форматы музыкальных носителей разных эпох (винил, кассета и т.д.).",
+          "Назови части концертного зала (сцена, партер и т.д.).",
+          "Назови известные зарубежные поп-звёзды.",
+          "Назови известные советские эстрадные исполнители.",
+          "Назови виды звуков природы (шум прибоя, гром и т.д.).",
+          "Назови музыкальные премии (Грэмми и т.д.).",
+          "Назови виды звонков и сигналов в быту (будильник, домофон и т.д.).",
+          "Назови ритмичные музыкальные стили для вечеринок.",
+          "Назови известные мюзиклы.",
+          "Назови составные части обычной гитары.",
+          "Назови вещи, без которых не обходится ни один большой концерт.",
+          "Назови русскоязычных рэп-исполнителей на слуху."
+        ]
+      },
+      {
+        title: "12. Спорт и фитнес",
+        items: [
+          "Назови зимние олимпийские виды спорта.",
+          "Назови игровые виды спорта с мячом.",
+          "Назови виды единоборств и боевых искусств.",
+          "Назови водные виды спорта.",
+          "Назови дисциплины лёгкой атлетики.",
+          "Назови виды гимнастики и акробатики.",
+          "Назови экстремальные виды спорта.",
+          "Назови футбольные клубы английской Премьер-лиги.",
+          "Назови футбольные клубы испанской Ла Лиги.",
+          "Назови российские футбольные клубы.",
+          "Назови баскетбольные клубы НБА.",
+          "Назови известные теннисные турниры и звёзд тенниса.",
+          "Назови знаменитых боксёров и бойцов MMA.",
+          "Назови шахматные фигуры и термины.",
+          "Назови тренажёры в обычном фитнес-зале.",
+          "Назови базовые упражнения со штангой, гантелями и своим весом.",
+          "Назови направления йоги, пилатеса и стретчинга.",
+          "Назови элементы экипировки хоккеиста.",
+          "Назови игровые позиции в футболе.",
+          "Назови летние олимпийские виды спорта.",
+          "Назови знаменитых футболистов мира.",
+          "Назови знаменитых российских спортсменов.",
+          "Назови виды спорта, где используется ракетка или клюшка.",
+          "Назови виды спорта на льду.",
+          "Назови виды велосипедного и лыжного спорта.",
+          "Назови спортивный инвентарь для домашних тренировок.",
+          "Назови виды спортивной обуви (бусты, шиповки и т.д.).",
+          "Назови спортивные награды и трофеи.",
+          "Назови известные стадионы мира и России.",
+          "Назови термины из футбола (офсайд, пенальти и т.д.).",
+          "Назови термины из бокса (нокаут, апперкот и т.д.).",
+          "Назови виды групповых программ в фитнес-клубе.",
+          "Назови спортивные дисциплины с животными (конный спорт и т.д.).",
+          "Назови виды стрелкового спорта.",
+          "Назови парусные и гребные виды спорта.",
+          "Назови известные марафоны и забеги.",
+          "Назови причины пойти в спортзал.",
+          "Назови элементы спортивной площадки во дворе.",
+          "Назови виды скалолазания и туризма с верёвкой.",
+          "Назови виды зимнего отдыха на снегу (тюбинг, санки и т.д.)."
+        ]
+      },
+      {
+        title: "13. История и мифология",
+        items: [
+          "Назови древнегреческих богов.",
+          "Назови скандинавских богов.",
+          "Назови древнеегипетских богов.",
+          "Назови римских императоров.",
+          "Назови российских царей и императоров.",
+          "Назови руководителей СССР.",
+          "Назови президентов США.",
+          "Назови великих полководцев разных эпох.",
+          "Назови исчезнувшие древние цивилизации.",
+          "Назови семь чудес света (древних и новых).",
+          "Назови крупные исторические эпохи.",
+          "Назови виды холодного оружия.",
+          "Назови элементы средневековых рыцарских доспехов.",
+          "Назови знаменитых мореплавателей и первооткрывателей.",
+          "Назови великих изобретателей и их открытия.",
+          "Назови крупнейшие войны и революции в мировой истории.",
+          "Назови знаменитые архитектурные памятники Европы.",
+          "Назови древнерусских князей.",
+          "Назови мифических существ разных культур.",
+          "Назови животных из восточного календаря.",
+          "Назови героев древнегреческих мифов (кроме богов).",
+          "Назови подвиги Геракла.",
+          "Назови славянских языческих богов и духов фольклора.",
+          "Назови знаменитых русских и зарубежных цариц и королев.",
+          "Назови известные исторические сражения.",
+          "Назови великие географические открытия.",
+          "Назови исторические сооружения Древнего мира (Колизей, пирамиды и т.д.).",
+          "Назови известные династии правителей (Романовы, Тюдоры и т.д.).",
+          "Назови известные древние города, дошедшие до наших дней.",
+          "Назови известные исторические документы (Конституция, Магна Карта и т.д.).",
+          "Назови знаменитых пиратов и корсаров.",
+          "Назови виды средневековых осадных орудий и укреплений.",
+          "Назови символы королевской и царской власти.",
+          "Назови сословия в дореволюционной России и Европе.",
+          "Назови знаменитых философов древности.",
+          "Назови известные археологические находки и сокровища.",
+          "Назови известные тайные общества и ордена.",
+          "Назови известные исторические постройки Московского Кремля и Петербурга.",
+          "Назови мировые религии и основные конфессии.",
+          "Назови знаки зодиака."
+        ]
+      },
+      {
+        title: "14. Наука и космос",
+        items: [
+          "Назови химические элементы из таблицы Менделеева.",
+          "Назови планеты и карликовые планеты Солнечной системы.",
+          "Назови известные спутники планет Солнечной системы.",
+          "Назови созвездия звёздного неба.",
+          "Назови выдающихся учёных-физиков.",
+          "Назови великих биологов, химиков и математиков.",
+          "Назови основные разделы науки (дисциплины).",
+          "Назови физические единицы измерения (СИ и бытовые).",
+          "Назови плоские и объёмные геометрические фигуры.",
+          "Назови агрегатные состояния вещества и фазовые переходы.",
+          "Назови известные законы физики и теоремы математики.",
+          "Назови известные космические телескопы и обсерватории.",
+          "Назови знаменитых советских, российских и зарубежных космонавтов.",
+          "Назови оптические приборы.",
+          "Назови виды и источники энергии.",
+          "Назови известные природные явления в атмосфере.",
+          "Назови космические объекты (комета, туманность, пульсар и т.д.).",
+          "Назови газы, входящие в состав воздуха и атмосферы.",
+          "Назови известные космические программы и станции (МКС, Аполлон и т.д.).",
+          "Назови разделы математики (алгебра, геометрия и т.д.).",
+          "Назови разделы физики (оптика, механика и т.д.).",
+          "Назови математические действия и знаки.",
+          "Назови приборы для измерения (термометр, барометр и т.д.).",
+          "Назови известные сплавы металлов (бронза, латунь и т.д.).",
+          "Назови виды излучения и волн (рентген, ультрафиолет и т.д.).",
+          "Назови известные мировые университеты.",
+          "Назови лабораторную посуду и приборы в кабинете химии.",
+          "Назови известные числа и математические константы (пи, число Эйлера и т.д.).",
+          "Назови виды полезных ископаемых.",
+          "Назови простые механизмы в физике (рычаг, блок и т.д.).",
+          "Назови известные галактики и ближайшие к Земле звёзды.",
+          "Назови известные метеориты и кратеры на Земле.",
+          "Назови виды микроорганизмов (бактерии, дрожжи и т.д.).",
+          "Назови части клетки в биологии.",
+          "Назови геологические эры и периоды Земли (Юрский и т.д.).",
+          "Назови виды электростанций.",
+          "Назови способы получения пресной воды или очистки.",
+          "Назови известные премии за научные достижения.",
+          "Назови школьные предметы из программы.",
+          "Назови известные оптические иллюзии и физические парадоксы."
+        ]
+      },
+      {
+        title: "15. Литература и искусство",
+        items: [
+          "Назови русских писателей-классиков XIX века.",
+          "Назови зарубежных писателей-классиков.",
+          "Назови русских поэтов Серебряного века.",
+          "Назови романы и повести Стивена Кинга.",
+          "Назови произведения Фёдора Достоевского.",
+          "Назови произведения Александра Пушкина.",
+          "Назови пьесы Уильяма Шекспира.",
+          "Назови русские народные сказки.",
+          "Назови сказки Ханса Кристиана Андерсена и Братьев Гримм.",
+          "Назови литературные жанры.",
+          "Назови всемирно известных художников.",
+          "Назови знаменитые картины из мировых музеев.",
+          "Назови архитектурные стили разных эпох.",
+          "Назови виды изобразительного искусства.",
+          "Назови знаменитые театры России и мира.",
+          "Назови престижные литературные премии.",
+          "Назови вымышленные города и страны из книг.",
+          "Назови знаменитых литературных сыщиков и детективов.",
+          "Назови легендарные артефакты из мифов и фэнтези.",
+          "Назови конструктивные элементы печатной книги.",
+          "Назови произведения Михаила Булгакова.",
+          "Назови произведения Антона Чехова.",
+          "Назови произведения Льва Толстого.",
+          "Назови произведения Николая Гоголя.",
+          "Назови знаменитых детских писателей.",
+          "Назови известные антиутопии в литературе.",
+          "Назови известные приключенческие романы.",
+          "Назови жанры живописи (портрет, натюрморт и т.д.).",
+          "Назови известные скульптуры мира (Давид, Мыслитель и т.д.).",
+          "Назови знаменитых русских художников-передвижников и авангардистов.",
+          "Назови виды театральных представлений (драма, водевиль и т.д.).",
+          "Назови элементы театральной сцены и зала.",
+          "Назови виды народных промыслов России (Гжель, Хохлома и т.д.).",
+          "Назови известные басни Крылова.",
+          "Назови знаменитых сказочных злодеев.",
+          "Назови знаменитые любовные пары из мировой литературы.",
+          "Назови известные библиотеки мира.",
+          "Назови форматы периодических изданий (журнал, альманах и т.д.).",
+          "Назови виды графики и иллюстрации (гравюра, комикс и т.д.).",
+          "Назови части сюжета любого произведения (завязка, кульминация и т.д.)."
+        ]
+      },
+      {
+        title: "16. Мода, стиль и внешность",
+        items: [
+          "Назови люксовые модные дома и бренды одежды.",
+          "Назови бренды спортивной одежды и обуви.",
+          "Назови виды верхней одежды.",
+          "Назови виды обуви.",
+          "Назови виды головных уборов.",
+          "Назови виды тканей и текстильных материалов.",
+          "Назови популярные узоры и принты на ткани.",
+          "Назови виды мужских и женских стрижек и причёсок.",
+          "Назови стили бороды и усов.",
+          "Назови виды ювелирных украшений.",
+          "Назови модные аксессуары (кроме украшений).",
+          "Назови виды воротников и вырезов одежды.",
+          "Назови фасоны брюк и джинсов.",
+          "Назови элементы классического мужского образа в костюме.",
+          "Назови виды декоративной и уходовой косметики.",
+          "Назови известные бренды парфюмерии.",
+          "Назови стили в одежде (кэжуал, гранж и т.д.).",
+          "Назови виды застёжек на одежде и обуви.",
+          "Назови оттенки красного, синего или зелёного цвета.",
+          "Назови стили татуировок.",
+          "Назови виды сумок (тоут, клатч и т.д.).",
+          "Назови фасоны платьев и юбок.",
+          "Назови виды трикотажа и вязаных вещей (свитер, кардиган и т.д.).",
+          "Назови виды перчаток и варежек.",
+          "Назови виды шарфов и платков.",
+          "Назови виды носков, гольфов и колготок.",
+          "Назови виды рукавов и манжет.",
+          "Назови популярные цвета волос (оттенки окрашивания).",
+          "Назови виды маникюра и формы ногтей.",
+          "Назови известные бренды масс-маркет одежды.",
+          "Назови виды солнцезащитных очков по форме оправы.",
+          "Назови виды домашней одежды и пижам.",
+          "Назови элементы купального и пляжного гардероба.",
+          "Назови известные мировые столицы моды.",
+          "Назови типы кожи или волос в уходе.",
+          "Назови предметы в дорожной косметичке.",
+          "Назови виды меха и его заменителей.",
+          "Назови способы плетения кос и укладок.",
+          "Назови детали рубашки или пиджака (лацкан, шлицы и т.д.).",
+          "Назови виды каблуков женской обуви."
+        ]
+      },
+      {
+        title: "17. Дом, быт и ремонт",
+        items: [
+          "Назови ручные инструменты из домашнего ящика.",
+          "Назови основные строительные и отделочные материалы.",
+          "Назови виды напольных покрытий.",
+          "Назови виды отделки стен (обои, штукатурка и т.д.).",
+          "Назови виды светильников и ламп.",
+          "Назови предметы мебели для гостиной и спальни.",
+          "Назови виды крепёжных изделий (гвозди, дюбели и т.д.).",
+          "Назови виды кастрюль, сковородок и посуды для готовки.",
+          "Назови виды бокалов, стаканов и столовых приборов.",
+          "Назови виды штор и жалюзи.",
+          "Назови средства бытовой химии для уборки.",
+          "Назови виды сантехники в ванной и туалете.",
+          "Назови виды постельных принадлежностей.",
+          "Назови виды садового и дачного инвентаря.",
+          "Назови виды дверных замков и типов дверей.",
+          "Назови типы лестниц и кровельных покрытий.",
+          "Назови виды печей, каминов и обогревателей.",
+          "Назови составные части пластикового окна.",
+          "Назови виды клея, герметиков и клейких лент.",
+          "Назови виды щёток, швабр и губок для уборки.",
+          "Назови предметы кухонной утвари (тёрка, венчик и т.д.).",
+          "Назови виды контейнеров и систем хранения дома.",
+          "Назови виды ковров и ковровых покрытий.",
+          "Назови виды подушек и матрасов по наполнителю.",
+          "Назови стили интерьера (лофт, сканди и т.д.).",
+          "Назови виды полотенец и домашнего текстиля.",
+          "Назови вещи, которые обычно хранят на балконе или в кладовке.",
+          "Назови элементы водопровода и отопления в квартире.",
+          "Назови виды красок и лаков для ремонта.",
+          "Назови виды наждачки, кистей и малярного инструмента.",
+          "Назови измерительные инструменты для ремонта (рулетка, уровень и т.д.).",
+          "Назови виды стульев, кресел и сидений.",
+          "Назови виды столов по назначению.",
+          "Назови виды шкафов и полок.",
+          "Назови вещи, без которых не обходится переезд.",
+          "Назови виды мусорных пакетов, вёдер и способов сортировки мусора.",
+          "Назови элементы декора для уюта в комнате.",
+          "Назови виды дверной и мебельной фурнитуры (петли, ручки и т.д.).",
+          "Назови способы сушки и глажки белья.",
+          "Назови вещи, которые постоянно заканчиваются дома."
+        ]
+      },
+      {
+        title: "18. Игры, хобби и досуг",
+        items: [
+          "Назови традиционные карточные игры.",
+          "Назови популярные настольные игры.",
+          "Назови виды механических и логических головоломок.",
+          "Назови виды рукоделия.",
+          "Назови виды коллекционирования (филателия и т.д.).",
+          "Назови аттракционы в парке развлечений.",
+          "Назови цирковые жанры и артистов цирка.",
+          "Назови виды рыболовных снастей и приманок.",
+          "Назови предметы снаряжения для похода и кемпинга.",
+          "Назови разновидности бильярда и игр в баре.",
+          "Назови типы фотоаппаратов и фотообъективов.",
+          "Назови виды художественных красок и карандашей.",
+          "Назови виды бумаги и картона.",
+          "Назови виды морских и туристических узлов.",
+          "Назови советские и дворовые детские игры.",
+          "Назови форматы квестов и интеллектуальных игр.",
+          "Назови виды массажа и спа-процедур.",
+          "Назови разновидности бань и саун мира.",
+          "Назови популярные виды аквариумных рыбок.",
+          "Назови декоративных животных, которых держат в клетках или террариумах.",
+          "Назови виды конструкторов и моделей для сборки.",
+          "Назови виды словесных игр (города, крокодил и т.д.).",
+          "Назови виды кроссвордов и бумажных головоломок.",
+          "Назови популярные игры с костями (нарды и т.д.).",
+          "Назови виды фокусов и иллюзий.",
+          "Назови увлечения, связанные с природой и садом.",
+          "Назови увлечения, связанные с кулинарией и выпечкой.",
+          "Назови увлечения, связанные с музыкой и голосом.",
+          "Назови виды тиров и стрельбы для развлечения.",
+          "Назови вещи для настольного тенниса и бадминтона.",
+          "Назови виды воздушных змеев и запускаемых игрушек.",
+          "Назови популярные детские игрушки всех времён.",
+          "Назови виды раскрасок и наборов для творчества.",
+          "Назови виды лепки и гончарного дела.",
+          "Назови вещи, которые нужны для пикника с шашлыками.",
+          "Назови популярные виды танцев на праздниках.",
+          "Назови виды развлечений на горнолыжном курорте (помимо лыж).",
+          "Назови виды водных аттракционов на море.",
+          "Назови виды уличных шоу и представлений.",
+          "Назови способы провести свободный вечер без гаджетов."
+        ]
+      },
+      {
+        title: "19. Язык, слова и культура",
+        items: [
+          "Назови самые распространённые языки мира.",
+          "Назови системы письменности и алфавиты.",
+          "Назови части речи в русском языке.",
+          "Назови знаки препинания.",
+          "Назови литературные тропы и выразительные средства (метафора и т.д.).",
+          "Назови популярные компьютерные шрифты.",
+          "Назови языковые семьи мира.",
+          "Назови известные латинские крылатые выражения.",
+          "Назови русские слова, заимствованные из французского языка.",
+          "Назови японские слова, понятные без перевода (суши, оригами и т.д.).",
+          "Назови известные фразеологизмы со словом «нос» или «рука».",
+          "Назови общеизвестные пословицы о труде.",
+          "Назови известные пословицы о времени.",
+          "Назови официальные государственные и международные праздники.",
+          "Назови традиционные названия свадебных годовщин.",
+          "Назови старшие арканы карт Таро.",
+          "Назови специальные символы на клавиатуре.",
+          "Назови диалекты и региональные акценты английского языка.",
+          "Назови слова-паразиты в разговорной речи.",
+          "Назови популярные англицизмы в современном русском языке.",
+          "Назови устаревшие русские слова (архаизмы).",
+          "Назови названия пальцев руки на русском языке.",
+          "Назови старинные русские меры длины и веса (аршин, пуд и т.д.).",
+          "Назови месяцы года на английском или другом языке.",
+          "Назови дни недели в этимологии или на другом языке.",
+          "Назови падежи русского языка.",
+          "Назови известные скороговорки.",
+          "Назови известные загадки из детства.",
+          "Назови популярные сокращения и аббревиатуры в русском языке (ВУЗ, ЗАГС и т.д.).",
+          "Назови слова, которые одинаково читаются слева направо и справа налево (палиндромы).",
+          "Назови известные крылатые фразы из басен и классики.",
+          "Назови типы словарей (толковый, орфографический и т.д.).",
+          "Назови виды устного народного творчества (былина, частушка и т.д.).",
+          "Назови популярные приветствия на разных языках мира.",
+          "Назови популярные прощания и благодарности на разных языках.",
+          "Назови вежливые слова и формулы этикета.",
+          "Назови известные имена собственные, ставшие нарицательными (рентген, сэндвич и т.д.).",
+          "Назови названия частей суток и переходов между ними (сумерки, рассвет и т.д.).",
+          "Назови виды рифм и стихотворных размеров.",
+          "Назови известные международные организации (ООН, ЮНЕСКО и т.д.)."
+        ]
+      },
+      {
+        title: "20. Человек, эмоции и психология",
+        items: [
+          "Назови базовые и сложные эмоции человека.",
+          "Назови положительные черты характера человека.",
+          "Назови отрицательные черты характера человека.",
+          "Назови известные фобии (страхи).",
+          "Назови распространённые вредные привычки.",
+          "Назови полезные привычки на каждый день.",
+          "Назови способы проявить любовь и заботу (языки любви).",
+          "Назови бытовые мелочи, которые раздражают почти всех.",
+          "Назови простые вещи, которые мгновенно поднимают настроение.",
+          "Назови частые причины стресса у современного человека.",
+          "Назови способы быстро успокоиться и снять напряжение.",
+          "Назови приятные комплименты, которые можно сказать человеку.",
+          "Назови частые причины бытовых ссор.",
+          "Назови главные жизненные цели и мечты большинства людей.",
+          "Назови распространённые детские страхи.",
+          "Назови общепринятые жесты руками и мимику.",
+          "Назови оттенки смеха и улыбки (усмешка, хохот и т.д.).",
+          "Назови дела, которые люди чаще всего откладывают на потом.",
+          "Назови поводы искренне гордиться собой.",
+          "Назови известные когнитивные искажения и ловушки мышления.",
+          "Назови типы темперамента и характеров людей.",
+          "Назови качества, которые люди больше всего ценят в друзьях.",
+          "Назови признаки того, что человек устал или выгорел.",
+          "Назови способы мотивировать себя на сложное дело.",
+          "Назови вещи, о которых люди часто жалеют.",
+          "Назови способы завязать разговор с незнакомцем.",
+          "Назови признаки искреннего интереса собеседника.",
+          "Назови привычки, которые помогают лучше высыпаться.",
+          "Назови поводы для ностальгии.",
+          "Назови вещи, которые вызывают мурашки или восхищение.",
+          "Назови типы конфликтов (внутренний, семейный и т.д.).",
+          "Назови способы побороть страх перед выступлением на публике.",
+          "Назови признаки хорошего чувства юмора.",
+          "Назови качества настоящего лидера.",
+          "Назови вещи, которые помогают быстрее принять сложное решение.",
+          "Назови способы перезагрузиться в выходные.",
+          "Назови причины, по которым люди меняют свои взгляды.",
+          "Назови вещи, которые вызывают чувство благодарности.",
+          "Назови привычки, которые экономят время каждый день.",
+          "Назови вопросы, которые полезно задавать на первом свидании."
+        ]
+      }
+    ];
+
+    const GAMES_CATEGORY = {
+      title: "21. Игры (субкультурная)",
+      items: [
+        "Назови карты из CS:GO и CS2.",
+        "Назови оружие из магазина закупки в CS2.",
+        "Назови героев силы (Strength) в Dota 2.",
+        "Назови героев ловкости (Agility) в Dota 2.",
+        "Назови героев интеллекта (Intelligence) в Dota 2.",
+        "Назови нейтральных крипов в Dota 2.",
+        "Назови ключевые артефакты (предметы) в Dota 2.",
+        "Назови игры, созданные студией Valve.",
+        "Назови классы персонажей в Team Fortress 2.",
+        "Назови руны в Dota 2.",
+        "Назови части серии Grand Theft Auto (GTA).",
+        "Назови вымышленные города и штаты из серии GTA.",
+        "Назови главных героев игр серии GTA.",
+        "Назови радиостанции из GTA: San Andreas или GTA V.",
+        "Назови игры студии Rockstar Games (кроме GTA).",
+        "Назови банды из GTA: San Andreas.",
+        "Назови части серии Red Dead.",
+        "Назови части серии Saints Row.",
+        "Назови части серии Mafia.",
+        "Назови части серии Far Cry.",
+        "Назови бойцов из Mortal Kombat.",
+        "Назови бойцов из Tekken.",
+        "Назови бойцов из Street Fighter.",
+        "Назови героев из Overwatch.",
+        "Назови агентов из Valorant.",
+        "Назови легенд из Apex Legends.",
+        "Назови оперативников из Rainbow Six Siege.",
+        "Назови чемпионов из League of Legends (регион Демасия или Ноксус).",
+        "Назови персонажей серии Super Smash Bros. (или вселенной Nintendo).",
+        "Назови бойцов из Guilty Gear или BlazBlue.",
+        "Назови боссов из Elden Ring.",
+        "Назови боссов из серии Dark Souls.",
+        "Назови игровые классы в Elden Ring или Dark Souls.",
+        "Назови школы ведьмаков во вселенной «Ведьмака».",
+        "Назови чудовищ из бестиария «Ведьмака 3».",
+        "Назови даэдрических принцев из The Elder Scrolls (Skyrim).",
+        "Назови гильдии и фракции в Skyrim.",
+        "Назови расы персонажей в серии The Elder Scrolls.",
+        "Назови классы персонажей в Baldur's Gate 3 (D&D).",
+        "Назови спутников главного героя в Baldur's Gate 3.",
+        "Назови игровые расы в World of Warcraft.",
+        "Назови игровые классы в World of Warcraft.",
+        "Назови столицы фракций в World of Warcraft.",
+        "Назови расы в серии StarCraft.",
+        "Назови юнитов терранов, зергов или протоссов в StarCraft II.",
+        "Назови классы персонажей в серии Diablo.",
+        "Назови города (фракции) в Heroes of Might and Magic III.",
+        "Назови драконов и юнитов 7-го уровня в Heroes of Might and Magic III.",
+        "Назови расы (фракции) во вселенной Warhammer 40,000.",
+        "Назови цивилизации из серии игр Sid Meier's Civilization.",
+        "Назови враждебных мобов в Minecraft.",
+        "Назови мирных и нейтральных мобов в Minecraft.",
+        "Назови биомы в Minecraft.",
+        "Назови измерения и боссов в Minecraft.",
+        "Назови руды и минералы в Minecraft.",
+        "Назови боссов в Terraria.",
+        "Назови популярные игры жанра «королевская битва» (Battle Royale).",
+        "Назови карты в PUBG.",
+        "Назови известные игры жанра «выживание» (survival).",
+        "Назови роли и задания в Among Us (или похожих играх).",
+        "Назови части серии Assassin's Creed.",
+        "Назови исторические эпохи, в которых происходили игры Assassin's Creed.",
+        "Назови части серии Resident Evil.",
+        "Назови главных героев и злодеев серии Resident Evil.",
+        "Назови части серии Call of Duty.",
+        "Назови части серии Battlefield.",
+        "Назови части серии Need for Speed.",
+        "Назови части серии Silent Hill.",
+        "Назови части серии Fallout.",
+        "Назови убежища и фракции из вселенной Fallout.",
+        "Назови известные игры жанра roguelike («рогалик»).",
+        "Назови известные игры жанра «метроидвания».",
+        "Назови персонажей из игры Undertale.",
+        "Назови боссов из игры Cuphead.",
+        "Назови аниматроников из серии Five Nights at Freddy's (FNaF).",
+        "Назови персонажей из Genshin Impact (регион Мондштадт или Ли Юэ).",
+        "Назови стихии (элементы) в Genshin Impact.",
+        "Назови игры, разработанные студией FromSoftware.",
+        "Назови игры, созданные Хидео Кодзимой (или серии Metal Gear / Death Stranding).",
+        "Назови игры от инди-студий, ставшие мировыми хитами.",
+        "Назови модели игровых консолей PlayStation.",
+        "Назови модели игровых консолей Xbox.",
+        "Назови игровые консоли компании Nintendo.",
+        "Назови портативные игровые консоли разных лет.",
+        "Назови известные игровые движки (Unreal Engine, Unity и т.д.).",
+        "Назови цифровые магазины игр на ПК (Steam, Epic Games Store и т.д.).",
+        "Назови крупные игровые выставки и премии (E3, The Game Awards и т.д.).",
+        "Назови известные игровые студии (CD Projekt Red, Larian и т.д.).",
+        "Назови популярные игровые жанры (RPG, RTS, MOBA и т.д.).",
+        "Назови классические 8-битные и 16-битные игры (Dendy / Sega).",
+        "Назови термины из геймерского сленга (агрить, лут, нерф и т.д.).",
+        "Назови виды внутриигровых ресурсов и характеристик персонажа (HP, мана, стамина и т.д.).",
+        "Назови типы квестов в RPG.",
+        "Назови части серии The Sims (или дополнения к ним).",
+        "Назови покемонов первого поколения.",
+        "Назови игры серии Final Fantasy.",
+        "Назови игры серии God of War (или богов оттуда).",
+        "Назови игры серии Doom, Quake или Wolfenstein.",
+        "Назови игры, получившие награду «Игра года» на The Game Awards.",
+        "Назови популярные кооперативные игры для компании друзей.",
+        "Назови статусные эффекты и дебаффы на персонаже (яд, оглушение и т.д.).",
+        "Назови баффы и положительные эффекты на персонаже (щит, регенерация и т.д.).",
+        "Назови слоты экипировки персонажа в RPG (шлем, амулет и т.д.).",
+        "Назови градации редкости предметов в лутер-играх (обычный, легендарный и т.д.).",
+        "Назови классы оружия ближнего боя в играх.",
+        "Назови классы огнестрельного оружия в шутерах.",
+        "Назови виды гранат и метательного оружия в играх.",
+        "Назови роли игроков в командных играх (танк, саппорт и т.д.).",
+        "Назови характеристики и параметры оружия в играх (отдача, урон и т.д.).",
+        "Назови элементы игрового интерфейса (HUD) на экране.",
+        "Назови типичные игровые локации и биомы уровней (подземелье, болото и т.д.).",
+        "Назови известные клише и тропы в видеоиграх (красная бочка, двойной прыжок и т.д.).",
+        "Назови виды игровых концовок (истинная, секретная и т.д.).",
+        "Назови способы монетизации в современных играх (боевой пропуск, DLC и т.д.).",
+        "Назови типы врагов по их роли в бою (миньон, элитник, призыватель и т.д.).",
+        "Назови механики передвижения персонажа (рывок, перекат, крюк-кошка и т.д.).",
+        "Назови виды мини-головоломок внутри игр (взлом замка, нажимные плиты и т.д.).",
+        "Назови базовые ресурсы для крафта и сбора в играх.",
+        "Назови виды расходников в инвентаре (зелье, бинт, отмычка и т.д.).",
+        "Назови типы игровой камеры и перспективы (изометрия, от первого лица и т.д.).",
+        "Назови режимы сложности в играх (хардкор, Новая игра+ и т.д.).",
+        "Назови способы сохранения прогресса в играх (чекпоинт, автосейв и т.д.).",
+        "Назови типы NPC (неигровых персонажей) по их функции в мире.",
+        "Назови механики стелса в играх (шкала заметности, отвлечение и т.д.).",
+        "Назови типы урона и стихий в RPG (огненный, чистый и т.д.).",
+        "Назови элементы системы диалогов в ролевых играх.",
+        "Назови виды мини-игр внутри больших видеоигр (рыбалка, карты и т.д.).",
+        "Назови пункты настроек графики в ПК-играх.",
+        "Назови типы игровых серверов и форматов мультиплеера (PvP, PvE и т.д.).",
+        "Назови ранги и лиги в соревновательных играх (бронза, платина и т.д.).",
+        "Назови виды читов и нечестной игры (аимбот, воллхак, смурфинг и т.д.).",
+        "Назови категории спидрана (Any%, Glitchless и т.д.).",
+        "Назови виды пользовательских модификаций (модов) для игр.",
+        "Назови пункты кастомизации внешности при создании персонажа.",
+        "Назови типы достижений (ачивок) в играх.",
+        "Назови способы получения опыта (XP) и прокачки персонажа.",
+        "Назови виды сундуков и источников лута в играх (мимик, аирдроп и т.д.).",
+        "Назови элементы строительства и обустройства базы в сурвайвалах.",
+        "Назови виды ловушек в подземельях и платформерах.",
+        "Назови классические заклинания в фэнтези-играх (огненный шар, телепорт и т.д.).",
+        "Назови типы призываемых существ и питомцев в играх.",
+        "Назови виды игрового транспорта (багги, мех, дельтаплан и т.д.).",
+        "Назови механики взаимодействия с физикой и окружением в играх.",
+        "Назови элементы игровой карты и навигации (туман войны, вышки и т.д.).",
+        "Назови частые причины экрана поражения (Game Over) в играх.",
+        "Назови виды боевых систем в видеоиграх (пошаговая, слэшер и т.д.).",
+        "Назови мирные ремёсла и профессии персонажа в RPG.",
+        "Назови виды внутриигровых валют в разных играх.",
+        "Назови типы регулярных игровых событий (ивентов).",
+        "Назови показатели и шкалы выживания в сурвайвалах (голод, рассудок и т.д.).",
+        "Назови виды башен в играх жанра Tower Defense.",
+        "Назови поджанры шутеров (бумер-шутер, экстракшн и т.д.).",
+        "Назови поджанры стратегий (4X, автобаттлер и т.д.).",
+        "Назови поджанры RPG (JRPG, соулс-лайк и т.д.).",
+        "Назови поджанры хоррор-игр.",
+        "Назови поджанры игр-симуляторов.",
+        "Назови игровые контроллеры и устройства ввода (геймпад, руль, VR и т.д.).",
+        "Назови кнопки и элементы стандартного геймпада.",
+        "Назови типичные игровые баги и глитчи (Т-поза, провал под текстуры и т.д.).",
+        "Назови причины конфликтов и токсичности в командном мультиплеере.",
+        "Назови архетипы игроков (казуал, манчкин, грифер и т.д.).",
+        "Назови базовые боевые приёмы и техники в экшенах (парирование, добивание и т.д.).",
+        "Назови классические локации в хоррор-играх (заброшенная клиника, особняк и т.д.).",
+        "Назови способы пройти уровень в играх жанра immersive sim.",
+        "Назови виды головоломок с физикой (рычаги, порталы и т.д.).",
+        "Назови типичные квестовые предметы (предохранитель, дневник и т.д.).",
+        "Назови виды наград за прохождение уровня (ранг S, очки, скин и т.д.).",
+        "Назови способы восстановления здоровья персонажа в играх.",
+        "Назови погодные условия и явления времени суток в играх.",
+        "Назови элементы звукового дизайна в играх (хитмаркер, эмбиент и т.д.).",
+        "Назови разделы игрового меню и паузы (бестиарий, фоторежим и т.д.).",
+        "Назови настройки и функции фоторежима в играх.",
+        "Назови классические ветки талантов в деревьях прокачки.",
+        "Назови способы, которыми игра незаметно подсказывает путь игроку.",
+        "Назови форматы кооператива (сплит-скрин, асимметрия и т.д.).",
+        "Назови соревновательные режимы в мультиплеерных шутерах.",
+        "Назови известных композиторов игровой музыки.",
+        "Назови известные игровые медиа, сайты и журналы.",
+        "Назови культовые мобильные игры и таймкиллеры.",
+        "Назови классические браузерные и встроенные игры (Сапёр, Тетрис и т.д.).",
+        "Назови известные настольные ролевые системы (D&D, Pathfinder и т.д.).",
+        "Назови виды игральных костей (дайсов) в настольных RPG.",
+        "Назови крупные мировые игровые выставки и презентации.",
+        "Назови типы игровых трейлеров и анонсов.",
+        "Назови способы взаимодействия с животными в играх.",
+        "Назови виды ездовых существ (маунтов) в фэнтези-играх.",
+        "Назови форматы озвучки и речи персонажей в играх (субтитры, симлиш и т.д.).",
+        "Назови знаменитых немых главных героев видеоигр.",
+        "Назови знаменитые игровые дуэты напарников.",
+        "Назови знаменитых игровых маскотов и символов индустрии.",
+        "Назови типы вражеских аванпостов и точек интереса в открытом мире.",
+        "Назови механики случайности и удачи в играх (крит, гача и т.д.).",
+        "Назови виды валют и ограничений в мобильных F2P-играх (энергия, гемы и т.д.).",
+        "Назови виды коллекционных предметов, разбросанных по карте (перья, аудиодневники и т.д.).",
+        "Назови типы босс-файтов по механике (многофазный, босс-головоломка и т.д.).",
+        "Назови игровые механики, связанные со временем (замедление, петля и т.д.).",
+        "Назови способы быстрого перемещения (фаст-тревела) по игровой карте.",
+        "Назови типы изданий игр при покупке (Deluxe, GOTY и т.д.).",
+        "Назови номинации игровых премий.",
+        "Назови частые причины, по которым игроки бросают игру на середине."
+      ]
+    };
+
+    const CINEMA_CATEGORY = {
+      title: "22. Кино, сериалы и мультфильмы (субкультурная)",
+      items: [
+        "Назови фильмы, которые снял Кристофер Нолан.",
+        "Назови фильмы, которые снял Квентин Тарантино.",
+        "Назови фильмы, которые снял Мартин Скорсезе.",
+        "Назови фильмы, которые снял Стивен Спилберг.",
+        "Назови фильмы, которые снял Гай Ричи.",
+        "Назови фильмы, которые снял Дэвид Финчер.",
+        "Назови фильмы, которые снял Тим Бёртон.",
+        "Назови фильмы, которые снял Джеймс Кэмерон.",
+        "Назови фильмы, которые снял Уэс Андерсон.",
+        "Назови фильмы, которые снял Дени Вильнёв.",
+        "Назови фильмы, которые снял Ридли Скотт.",
+        "Назови фильмы, которые снял Стэнли Кубрик.",
+        "Назови фильмы, которые снял Альфред Хичкок.",
+        "Назови фильмы, которые снял Фрэнсис Форд Коппола.",
+        "Назови фильмы, которые снял Алексей Балабанов.",
+        "Назови фильмы, которые снял Леонид Гайдай.",
+        "Назови фильмы, которые снял Эльдар Рязанов.",
+        "Назови фильмы, которые снял Андрей Тарковский.",
+        "Назови мультфильмы Хаяо Миядзаки (или студии Ghibli).",
+        "Назови полнометражные аниме Макото Синкая.",
+        "Назови фильмы с Леонардо Ди Каприо.",
+        "Назови фильмы с Джонни Деппом.",
+        "Назови фильмы с Брэдом Питтом.",
+        "Назови фильмы с Киану Ривзом.",
+        "Назови фильмы с Томом Хэнксом.",
+        "Назови фильмы с Джимом Керри.",
+        "Назови фильмы с Марго Робби.",
+        "Назови фильмы с Райаном Гослингом.",
+        "Назови фильмы с Томом Крузом.",
+        "Назови фильмы с Кристианом Бэйлом.",
+        "Назови фильмы с Робертом Дауни-младшим.",
+        "Назови фильмы со Скарлетт Йоханссон.",
+        "Назови фильмы с Мэттью Макконахи.",
+        "Назови фильмы с Хоакином Фениксом.",
+        "Назови фильмы с Уиллом Смитом.",
+        "Назови фильмы с Джеки Чаном.",
+        "Назови фильмы с Арнольдом Шварценеггером.",
+        "Назови фильмы с Сильвестром Сталлоне.",
+        "Назови фильмы с Эммой Стоун.",
+        "Назови фильмы с Киллианом Мёрфи.",
+        "Назови персонажей из книг и фильмов о Гарри Поттере.",
+        "Назови персонажей из трилогии «Властелин колец».",
+        "Назови персонажей из вселенной «Звёздных войн».",
+        "Назови супергероев из киновселенной Marvel (Мстители и союзники).",
+        "Назови злодеев из вселенной Бэтмена.",
+        "Назови злодеев из вселенной Человека-паука.",
+        "Назови персонажей серии «Пираты Карибского моря».",
+        "Назови персонажей трилогии «Матрица».",
+        "Назови части и модели роботов из серии «Терминатор».",
+        "Назови части и ключевые элементы трилогии «Назад в будущее».",
+        "Назови фильмы про Джона Уика (или актёров оттуда).",
+        "Назови фильмы серии «Форсаж» (или главных героев).",
+        "Назови актёров, игравших Джеймса Бонда.",
+        "Назови великие дома и персонажей из «Дюны».",
+        "Назови дистрикты и персонажей из «Голодных игр».",
+        "Назови фильмы серии «Безумный Макс».",
+        "Назови фильмы про Индиану Джонса.",
+        "Назови фильмы вселенных «Чужой» и «Хищник».",
+        "Назови мутантов из фильмов «Люди Икс».",
+        "Назови фильмы киновселенной DC (DCEU).",
+        "Назови персонажей сериала «Игра престолов».",
+        "Назови великие дома Вестероса из «Игры престолов».",
+        "Назови персонажей сериала «Во все тяжкие» (Breaking Bad).",
+        "Назови персонажей сериала «Друзья».",
+        "Назови персонажей сериала «Офис».",
+        "Назови персонажей сериала «Очень странные дела».",
+        "Назови персонажей сериала «Ведьмак».",
+        "Назови персонажей и серии сериала «Шерлок».",
+        "Назови персонажей сериала «Доктор Хаус».",
+        "Назови супергероев и персонажей сериала «Пацаны» (The Boys).",
+        "Назови сезоны и детективов из сериала «Настоящий детектив».",
+        "Назови персонажей сериала «Клан Сопрано».",
+        "Назови персонажей сериала «Сверхъестественное».",
+        "Назови персонажей сериала «Теория большого взрыва».",
+        "Назови персонажей сериала «Как я встретил вашу маму».",
+        "Назови персонажей сериала «Клиника».",
+        "Назови известные эпизоды сериала-антологии «Чёрное зеркало».",
+        "Назови персонажей сериала «Твин Пикс».",
+        "Назови культовые российские сериалы последних 20 лет.",
+        "Назови популярные сериалы HBO.",
+        "Назови полнометражные мультфильмы студии Pixar.",
+        "Назови классические полнометражные мультфильмы Disney.",
+        "Назови официальных принцесс Disney.",
+        "Назови полнометражные мультфильмы студии DreamWorks.",
+        "Назови культовые мультфильмы студии «Союзмультфильм».",
+        "Назови персонажей мультсериала «Симпсоны».",
+        "Назови персонажей мультсериала «Рик и Морти».",
+        "Назови персонажей мультсериала «Гравити Фолз».",
+        "Назови персонажей мультсериала «Время приключений».",
+        "Назови персонажей мультсериала «Южный Парк».",
+        "Назови персонажей мультсериала «Футурама».",
+        "Назови персонажей из серии мультфильмов «Шрек».",
+        "Назови игрушки-персонажей из «Истории игрушек».",
+        "Назови персонажей из серии «Кунг-фу Панда».",
+        "Назови персонажей из серии «Ледниковый период».",
+        "Назови персонажей из мультфильма «Тачки».",
+        "Назови персонажей из серии «Гадкий я» и «Миньоны».",
+        "Назови персонажей мультсериала «Смешарики».",
+        "Назови персонажей мультсериала «Аркейн» (Arcane).",
+        "Назови персонажей мультфильма «Человек-паук: Через вселенные».",
+        "Назови персонажей аниме «Наруто».",
+        "Назови кланы и деревни из аниме «Наруто».",
+        "Назови персонажей и титанов из аниме «Атака титанов».",
+        "Назови пиратов и персонажей аниме «Ван-Пис».",
+        "Назови персонажей аниме «Тетрадь смерти».",
+        "Назови столпов и персонажей аниме «Клинок, рассекающий демонов».",
+        "Назови персонажей аниме «Магическая битва» (Jujutsu Kaisen).",
+        "Назови персонажей и демонов из «Человека-бензопилы».",
+        "Назови персонажей аниме «Стальной алхимик».",
+        "Назови персонажей аниме «Блич».",
+        "Назови персонажей аниме «Охотник х Охотник» (Hunter x Hunter).",
+        "Назови персонажей аниме «Ковбой Бибоп».",
+        "Назови персонажей и ангелов из аниме «Евангелион».",
+        "Назови персонажей аниме и манги «Берсерк».",
+        "Назови персонажей и станды из «Невероятных приключений ДжоДжо».",
+        "Назови героев и монстров из аниме «Ванпанчмен».",
+        "Назови героев и причуды из «Моей геройской академии».",
+        "Назови популярные аниме в жанре исекай (попаданцы).",
+        "Назови популярные спортивные аниме.",
+        "Назови культовые полнометражные аниме (кроме фильмов Миядзаки).",
+        "Назови поджанры фильмов ужасов (слэшер, боди-хоррор и т.д.).",
+        "Назови поджанры научной фантастики в кино (киберпанк, космоопера и т.д.).",
+        "Назови поджанры комедий в кино.",
+        "Назови типы эпизодов и термины сериалов (пилот, филлер, клиффхэнгер и т.д.).",
+        "Назови форматы и техники анимации (стоп-моушн, ротоскопия, 2D и т.д.).",
+        "Назови крупнейшие мировые кинофестивали.",
+        "Назови основные номинации премии «Оскар».",
+        "Назови крупные стриминговые платформы для кино и сериалов.",
+        "Назови форматы кинопроизведений по длительности и типу (полный метр, альманах и т.д.).",
+        "Назови профессии на съёмочной площадке (гафер, каскадёр и т.д.).",
+        "Назови оборудование и технику на съёмочной площадке (стедикам, хлопушка и т.д.).",
+        "Назови виды операторских планов и ракурсов (крупный, голландский угол и т.д.).",
+        "Назови приёмы монтажа и повествования в кино (флешбэк, джамп-кат и т.д.).",
+        "Назови этапы создания фильма (препродакшн, постпродакшн и т.д.).",
+        "Назови виды спецэффектов в кино (CGI, аниматроника, миниатюры и т.д.).",
+        "Назови элементы сценарного мастерства (логлайн, экспозиция, твист и т.д.).",
+        "Назови клише голливудских боевиков (бесконечные патроны и т.д.).",
+        "Назови клише фильмов ужасов (разделение группы, не заводится машина и т.д.).",
+        "Назови клише романтических комедий (забег в аэропорт и т.д.).",
+        "Назови классические архетипы персонажей в кино (антигерой, наставник и т.д.).",
+        "Назови вымышленные языки из кино и сериалов (эльфийский, клингонский и т.д.).",
+        "Назови культовых киномонстров (Годзилла, Ксеноморф и т.д.).",
+        "Назови культовые автомобили и корабли из кино (ДеЛореан, Бэтмобиль и т.д.).",
+        "Назови великих кинокомпозиторов (Ханс Циммер, Джон Уильямс и т.д.).",
+        "Назови фильмы, к которым написал музыку Ханс Циммер.",
+        "Назови фильмы, к которым написал музыку Джон Уильямс.",
+        "Назови возрастные рейтинги фильмов и сериалов (PG-13, R, 18+ и т.д.).",
+        "Назови фильмы, получившие «Оскар» за лучший фильм.",
+        "Назови знаменитые кинотрилогии.",
+        "Назови фильмы про ограбления (Друзья Оушена и т.д.).",
+        "Назови фильмы про временные петли и путешествия во времени.",
+        "Назови фильмы про космос и астронавтов.",
+        "Назови фильмы про искусственный интеллект и роботов.",
+        "Назови известные спортивные драмы и байопики.",
+        "Назови известные кино-мюзиклы.",
+        "Назови классические и современные вестерны.",
+        "Назови известные фильмы в жанре нуар и неонуар.",
+        "Назови фильмы, снятые одним кадром (или с иллюзией одного кадра).",
+        "Назови фильмы с легендарным неожиданным финальным твистом.",
+        "Назови экранизации видеоигр (фильмы и сериалы).",
+        "Назови экранизации комиксов (не относящиеся к Marvel и DC).",
+        "Назови культовые фразы из советских фильмов.",
+        "Назови культовые цитаты из зарубежных фильмов.",
+        "Назови вымышленные корпорации из кино и сериалов (Umbrella, Cyberdyne и т.д.).",
+        "Назови вымышленные города и планеты из кино.",
+        "Назови актёров, которые часто играют злодеев в Голливуде.",
+        "Назови знаменитые актёрские и режиссёрские дуэты (Скорсезе и Ди Каприо и т.д.).",
+        "Назови фильмы-катастрофы.",
+        "Назови фильмы про зомби-апокалипсис.",
+        "Назови фильмы про вампиров и оборотней.",
+        "Назови фильмы про мафию и гангстеров.",
+        "Назови судебные драмы и фильмы про адвокатов.",
+        "Назови фильмы про тюрьму и побег.",
+        "Назови известные рождественские и новогодние фильмы.",
+        "Назови фильмы, действие которых происходит почти полностью в одной локации.",
+        "Назови фильмы, основанные на реальных событиях.",
+        "Назови фильмы, в названии которых есть число.",
+        "Назови фильмы, в названии которых есть цвет.",
+        "Назови фильмы, в названии которых есть имя главного героя.",
+        "Назови известные немые фильмы или шедевры чёрно-белого кино.",
+        "Назови известные фильмы-антиутопии.",
+        "Назови культовые слэшеры и маньяков из фильмов ужасов.",
+        "Назови известные документальные фильмы и сериалы.",
+        "Назови российские фильмы, получившие широкую известность за последние 20 лет.",
+        "Назови известные корейские фильмы и дорамы.",
+        "Назови известные французские комедии и фильмы.",
+        "Назови известные испанские фильмы и сериалы.",
+        "Назови сиквелы, которые многие считают лучше оригинала.",
+        "Назови известные киностудии Голливуда (Warner Bros., A24 и т.д.).",
+        "Назови заставки и логотипы киностудий перед началом фильма.",
+        "Назови известные сцены после титров.",
+        "Назови причины, по которым фильмы отправляют на пересъёмки или они проваливаются в прокате.",
+        "Назови частые причины, по которым зрители бросают сериал на середине.",
+        "Назови вещи, без которых не обходится поход в кинотеатр.",
+        "Назови типы кинотеатров и форматы кинозалов (IMAX, 4DX и т.д.).",
+        "Назови элементы киноафиши и постера фильма.",
+        "Назови способы озвучки и перевода зарубежных фильмов (дубляж, Гоблин, субтитры и т.д.).",
+        "Назови знаменитые камео в кино (Стэн Ли, Хичкок и т.д.).",
+        "Назови фильмы, где один актёр играет сразу несколько ролей.",
+        "Назови легендарных киногероев в масках или шлемах."
+      ]
+    };
+
+    const ANIME_CATEGORY = {
+      title: "23. Аниме (субкультурная)",
+      items: [
+        "Назови членов организации Акацуки в «Наруто».",
+        "Назови хвостатых зверей (биджу) в «Наруто».",
+        "Назови всех Хокаге Деревни Скрытого Листа в «Наруто».",
+        "Назови техники глаз (додзюцу) в «Наруто».",
+        "Назови команды генинов из Конохи в «Наруто».",
+        "Назови кланы из Деревни Скрытого Листа в «Наруто».",
+        "Назови легендарные техники (дзюцу) из «Наруто».",
+        "Назови персонажей из «Боруто» (новое поколение).",
+        "Назови девять разумных титанов в «Атаке титанов».",
+        "Назови три стены и военные корпуса в «Атаке титанов».",
+        "Назови главных героев из Разведкорпуса в «Атаке титанов».",
+        "Назови членов команды Пиратов Соломенной Шляпы в «Ван-Пис».",
+        "Назови известные Дьявольские плоды в «Ван-Пис».",
+        "Назови Йонко и самых известных пиратов в «Ван-Пис».",
+        "Назови известные острова и арки в «Ван-Пис».",
+        "Назови капитанов отрядов в «Блич».",
+        "Назови главных злодеев и арранкаров в «Блич».",
+        "Назови формы и названия мечей (Дзанпакто) в «Блич».",
+        "Назови гомункулов в «Стальном алхимике».",
+        "Назови государственных алхимиков и героев в «Стальном алхимике».",
+        "Назови проклятия особого уровня и злодеев в «Магической битве».",
+        "Назови известные Расширения Территории в «Магической битве».",
+        "Назови учителей и учеников в «Магической битве».",
+        "Назови Двенадцать Лун (высших и низших демонов) в «Клинке, рассекающем демонов».",
+        "Назови стили дыхания в «Клинке, рассекающем демонов».",
+        "Назови главных героев и демонов в «Клинке, рассекающем демонов».",
+        "Назови персонажей и демонов в «Человеке-бензопиле».",
+        "Назови героев из Топ-10 и учителей в «Моей геройской академии».",
+        "Назови учеников класса 1-A в «Моей геройской академии».",
+        "Назови злодеев из Лиги Злодеев в «Моей геройской академии».",
+        "Назови богов смерти и правила Тетради в «Тетради смерти».",
+        "Назови ключевых детективов и персонажей в «Тетради смерти».",
+        "Назови героев S-класса в «Ванпанчмене».",
+        "Назови самых сильных монстров и злодеев в «Ванпанчмене».",
+        "Назови персонажей и гильдии в Sword Art Online (САО).",
+        "Назови виртуальные миры и игры внутри Sword Art Online (САО).",
+        "Назови ключевое оружие и навыки в Sword Art Online (САО).",
+        "Назови гулей и следователей в «Токийском гуле».",
+        "Назови маски и прозвища гулей в «Токийском гуле».",
+        "Назови персонажей из отряда «Семь смертных грехов».",
+        "Назови волшебников из гильдии «Хвост феи» (Fairy Tail).",
+        "Назови магию убийц драконов и духов в «Хвосте феи».",
+        "Назови капитанов отрядов и героев в «Чёрном клевере».",
+        "Назови персонажей из «Семьи шпиона» (Spy x Family).",
+        "Назови охотников и теневых воинов в «Поднятии уровня в одиночку» (Solo Leveling).",
+        "Назови стражей Назарика и персонажей в «Оверлорде».",
+        "Назови главных героев в «Коносубе» (Этот прекрасный мир!).",
+        "Назови персонажей в Re:Zero (Жизнь с нуля в альтернативном мире).",
+        "Назови персонажей и монстров в «О моём перерождении в слизь».",
+        "Назови членов Пауков (Геней Рёдан) в Hunter x Hunter.",
+        "Назови типы и способности Нэн в Hunter x Hunter.",
+        "Назови главных героев разных частей «Невероятных приключений ДжоДжо».",
+        "Назови самые известные станды в «Невероятных приключений ДжоДжо».",
+        "Назови Евангелионы (Юниты) и их пилотов в «Евангелионе».",
+        "Назови персонажей и формы Супер Сайяна в Dragon Ball.",
+        "Назови воинов в матросках из «Сейлор Мун».",
+        "Назови самых известных покемонов из аниме «Покемон».",
+        "Назови главных героев и спутников Эша в аниме «Покемон».",
+        "Назови персонажей и мехи в «Код Гиас».",
+        "Назови команды и игроков в «Волейболе!!» (Haikyuu!!).",
+        "Назови нападающих в «Синей тюрьме» (Blue Lock).",
+        "Назови игроков «Поколения чудес» в «Баскетболе Куроко».",
+        "Назови банды и персонажей в «Токийских мстителях».",
+        "Назови персонажей в «Моб Психо 100».",
+        "Назови персонажей и изобретения Сэнку в «Докторе Стоун».",
+        "Назови богов и священные регалии в «Бездомном боге» (Noragami).",
+        "Назови персонажей в «Фрирен, провожающей в последний путь».",
+        "Назови персонажей в «Киберпанк: Бегущие по краю».",
+        "Назови полнометражные аниме Хаяо Миядзаки, которые знают все.",
+        "Назови персонажей из «Унесённых призраками».",
+        "Назови персонажей из «Ходячего замка».",
+        "Назови полнометражные аниме Макото Синкая («Твоё имя», «Судзумэ» и т.д.).",
+        "Назови популярные аниме в жанре «попаданцы» (исекай).",
+        "Назови популярные спортивные клубы и команды в спортивных аниме.",
+        "Назови популярные романтические аниме.",
+        "Назови популярные комедийные аниме.",
+        "Назови популярные аниме про школу.",
+        "Назови популярные аниме про магию и волшебников.",
+        "Назови популярные аниме про ниндзя и самураев.",
+        "Назови популярные аниме про демонов и охотников на них.",
+        "Назови популярные аниме про пиратов и приключения.",
+        "Назови популярные аниме про гигантских роботов (меха).",
+        "Назови популярные аниме про киберпанк и будущее.",
+        "Назови популярные аниме про постапокалипсис и выживание.",
+        "Назови популярные аниме про путешествия во времени.",
+        "Назови популярные аниме про детективов и расследования.",
+        "Назови популярные аниме про вампиров.",
+        "Назови популярные аниме про еду и готовку.",
+        "Назови популярные аниме про музыку.",
+        "Назови популярные аниме про видеоигры и VR-миры.",
+        "Назови самые длинные аниме (больше 100 серий).",
+        "Назови отличные короткие аниме (12–24 серии).",
+        "Назови аниме, с которых обычно начинают знакомство с жанром.",
+        "Назови аниме, которые смотрели даже те, кто не любит аниме.",
+        "Назови главные аниме-хиты 2000-х годов.",
+        "Назови главные аниме-хиты 2010-х годов.",
+        "Назови главные аниме-хиты 2020-х годов.",
+        "Назови классические аниме 1990-х годов.",
+        "Назови аниме, которые чаще всего показывают по ТВ (Jetix, 2x2 и т.д.).",
+        "Назови аниме с самой красивой графикой и анимацией боёв.",
+        "Назови аниме с самыми запоминающимися опенингами.",
+        "Назови аниме с очень грустным или трагичным финалом.",
+        "Назови аниме, где главный герой — злодей или антигерой.",
+        "Назови аниме, где главный герой изначально слабый, но становится сильнейшим.",
+        "Назови аниме, где главный герой с первой серии невероятно силён.",
+        "Назови аниме, где персонаж переродился в другом мире.",
+        "Назови аниме, где персонаж переродился в монстра или необычное существо.",
+        "Назови аниме, где события происходят в смертельной игре на выживание.",
+        "Назови аниме, где есть крутые турнирные арки.",
+        "Назови аниме, у которых выходили полнометражные фильмы-продолжения.",
+        "Назови аниме-сериалы, вышедшие на Netflix.",
+        "Назови знаменитых аниме-персонажей, которых знают даже далекие от аниме люди.",
+        "Назови самых сильных персонажей во всём аниме (Сайтама, Гоку, Годжо и т.д.).",
+        "Назови самых умных гениев и стратегов в аниме (Эл, Лайт, Лелуш и т.д.).",
+        "Назови самых популярных наставников и учителей в аниме (Какаши, Джирайя, Годжо и т.д.).",
+        "Назови знаменитых аниме-злодеев, у которых была трагичная история.",
+        "Назови аниме-злодеев, которые позже перешли на сторону добра.",
+        "Назови легендарные дуэты соперников и друзей в аниме (Наруто и Саске и т.д.).",
+        "Назови знаменитых говорящих животных и питомцев в аниме (Пикачу, Хэппи, Кон и т.д.).",
+        "Назови аниме-персонажей, которые носят маску или повязку на глазу.",
+        "Назови аниме-персонажей с белыми или серебристыми волосами.",
+        "Назови аниме-персонажей с розовыми волосами.",
+        "Назови аниме-персонажей с зелёными волосами.",
+        "Назови аниме-персонажей с огненно-рыжими или красными волосами.",
+        "Назови аниме-персонажей, которые носят очки.",
+        "Назови аниме-персонажей, которые постоянно спят или ленятся.",
+        "Назови аниме-персонажей, которые обожают есть сверх всякой меры.",
+        "Назови аниме-персонажей с огромными мечами.",
+        "Назови аниме-персонажей, сражающихся катаной.",
+        "Назови аниме-персонажей, которые управляют огнём.",
+        "Назови аниме-персонажей, которые управляют льдом или водой.",
+        "Назови аниме-персонажей, которые управляют молнией или электричеством.",
+        "Назови аниме-персонажей с невероятной скоростью.",
+        "Назови аниме-персонажей, которые умеют лечить или воскрешать.",
+        "Назови аниме-персонажей, которые могут останавливать время или управлять им.",
+        "Назови аниме-персонажей, которые скрывают свою истинную силу.",
+        "Назови легендарные бои 1 на 1 в аниме.",
+        "Назови знаменитые приёмы и атаки в аниме (Расенган, Камехамеха и т.д.).",
+        "Назови знаменитое оружие и артефакты из аниме (Тетрадь смерти, меч Эльцидатор и т.д.).",
+        "Назови названия боевых энергий и сил в разных аниме (чакра, мана, проклятая энергия и т.д.).",
+        "Назови формы превращения и усиления героев в аниме (Банкай, Гир, Супер Сайян и т.д.).",
+        "Назови популярные типы характеров персонажей в аниме (цундэрэ, яндэрэ и т.д.).",
+        "Назови классические архетипы героев в аниме (весёлый обжора, молчаливый соперник и т.д.).",
+        "Назови способы попадания главного героя в другой мир (грузовик, призыв и т.д.).",
+        "Назови классические клише школьного аниме (место у окна, тост во рту и т.д.).",
+        "Назови типичные серии-отступления в длинных аниме (пляжный эпизод, горячие источники и т.д.).",
+        "Назови клише аниме-боёв (крик названия атаки, флешбэк посреди драки, сила дружбы и т.д.).",
+        "Назови приёмы смешных эмоций в аниме (капля пота на лбу, кровь из носа и т.д.).",
+        "Назови популярные японские блюда, которые постоянно едят герои аниме (рамен, онигири и т.д.).",
+        "Назови популярные школьные клубы, которые встречаются в аниме.",
+        "Назови традиционные японские праздники и сцены, которые есть почти в каждом аниме (фестиваль, сакура и т.д.).",
+        "Назови элементы японской школьной формы, которые носят в аниме (матроска, пиджак и т.д.).",
+        "Назови традиционную японскую одежду и обувь из аниме (кимоно, юката, сандалии и т.д.).",
+        "Назови места, где чаще всего встречаются герои в повседневном аниме (крыша школы, магазинчик и т.д.).",
+        "Назови японские обращения, которые слышны в аниме без перевода (-сан, -кун, -тян, -сэнсэй и т.д.).",
+        "Назови известные русские команды озвучки аниме (AniLibria, AniDUB и т.д.).",
+        "Назови популярные аниме-опенинги, которые знают наизусть.",
+        "Назови популярные аниме-мемы и фразы, ушедшие в интернет.",
+        "Назови виды аниме-мерча, которые покупают фанаты (фигурки, значки, дакимакуры и т.д.).",
+        "Назови причины, по которым люди пересматривают любимые аниме.",
+        "Назови причины, по которым зрители бросают смотреть аниме на середине.",
+        "Назови плюсы и особенности аниме по сравнению с обычными фильмами и мультиками.",
+        "Назови вымышленные города, школы и королевства из популярных аниме.",
+        "Назови вымышленные организации и гильдии из популярных аниме.",
+        "Назови известные аниме, где главный герой — девушка.",
+        "Назови известные аниме, где главные герои — брат и сестра.",
+        "Назови известные аниме, где герой теряет память или скрывает прошлое.",
+        "Назови известные аниме, где есть магия призыва существ.",
+        "Назови известные аниме, где действие происходит в средневековом фэнтези-мире.",
+        "Назови известные аниме, где действие происходит в современном Токио.",
+        "Назови известные аниме, где действие происходит в космосе.",
+        "Назови известные аниме, где герои сражаются с монстрами или гигантами.",
+        "Назови известные аниме, где есть рейтинг или система уровней как в игре.",
+        "Назови известные аниме, где у героев есть контракты с демонами или духами.",
+        "Назови известные аниме, где важную роль играет музыка или танец.",
+        "Назови известные аниме, которые вышли совсем недавно и сразу стали хитами.",
+        "Назови известные аниме, которые продолжаются уже больше 10 лет.",
+        "Назови аниме, у которых было несколько сезонов с громкими финалами.",
+        "Назови аниме, где второй сезон сильно ждали фанаты.",
+        "Назови аниме, где персонажи используют огнестрельное оружие вместо мечей.",
+        "Назови аниме, где персонажи используют луки, копья или необычное оружие.",
+        "Назови аниме, где главные герои — наёмники, убийцы или шпионы.",
+        "Назови аниме, где главные герои — студенты или взрослые на работе.",
+        "Назови аниме, в названии которых есть имя главного героя.",
+        "Назови аниме, в названии которых есть число или цвет.",
+        "Назови аниме-трио (команды из трёх главных героев).",
+        "Назови аниме-персонажей, которые носят повязки, шрамы или необычные глаза.",
+        "Назови аниме-персонажей, которые ради победы готовы пожертвовать собой.",
+        "Назови аниме-персонажей, которые постоянно шутят даже в опасном бою.",
+        "Назови аниме-персонажей, которые почти всегда молчат или говорят минимум слов.",
+        "Назови аниме-персонажей, которые обожают деньги или сокровища.",
+        "Назови аниме-персонажей, которые боятся призраков, темноты или чего-то смешного.",
+        "Назови аниме-персонажей, которые носят длинные плащи или капюшоны.",
+        "Назови аниме-персонажей с татуировками или особыми метками на теле.",
+        "Назови аниме-персонажей, у которых есть крылья или способность летать.",
+        "Назови аниме-персонажей, которые сражаются голыми руками и ногами.",
+        "Назови известные полнометражные аниме, кроме фильмов Миядзаки.",
+        "Назови известные аниме-сериалы про азартные игры и хитроумные планы.",
+        "Назови известные аниме с элементами мистики и хоррора.",
+        "Назови известные аниме, которые часто советуют посмотреть друзьям."
+      ]
+    };
+
+    const categoriesEl = document.getElementById("categories");
+    const searchInput = document.getElementById("searchInput");
+    const emptyState = document.getElementById("emptyState");
+    const statsEl = document.getElementById("stats");
+    const randomCatEl = document.getElementById("randomCat");
+    const randomModeEl = document.getElementById("randomMode");
+    const randomTextEl = document.getElementById("randomText");
+    const gamesToggle = document.getElementById("gamesToggle");
+    const cinemaToggle = document.getElementById("cinemaToggle");
+    const animeToggle = document.getElementById("animeToggle");
+    const subcultureOnlyToggle = document.getElementById("subcultureOnlyToggle");
+
+    let scores = { p1: 0, p2: 0 };
+
+    function updateScores() {
+      document.getElementById("p1Score").textContent = scores.p1;
+      document.getElementById("p2Score").textContent = scores.p2;
+    }
+
+    document.getElementById("p1AddBtn").addEventListener("click", () => { scores.p1++; updateScores(); });
+    document.getElementById("p1SubBtn").addEventListener("click", () => { scores.p1 = Math.max(0, scores.p1 - 1); updateScores(); });
+    document.getElementById("p1ResetBtn").addEventListener("click", () => { scores.p1 = 0; updateScores(); });
+
+    document.getElementById("p2AddBtn").addEventListener("click", () => { scores.p2++; updateScores(); });
+    document.getElementById("p2SubBtn").addEventListener("click", () => { scores.p2 = Math.max(0, scores.p2 - 1); updateScores(); });
+    document.getElementById("p2ResetBtn").addEventListener("click", () => { scores.p2 = 0; updateScores(); });
+
+    function getActiveData() {
+      const list = subcultureOnlyToggle.checked ? [] : [...DATA];
+      if (gamesToggle.checked) list.push(GAMES_CATEGORY);
+      if (cinemaToggle.checked) list.push(CINEMA_CATEGORY);
+      if (animeToggle.checked) list.push(ANIME_CATEGORY);
+      return list;
+    }
+
+    function render(filter = "") {
+      const q = filter.trim().toLowerCase();
+      categoriesEl.innerHTML = "";
+      let visibleCats = 0;
+      let visibleItems = 0;
+
+      getActiveData().forEach((cat) => {
+        const catMatches = cat.title.toLowerCase().includes(q);
+        const filteredItems = q && !catMatches
+          ? cat.items.filter((item) => item.toLowerCase().includes(q))
+          : cat.items;
+
+        if (filteredItems.length === 0) return;
+
+        visibleCats++;
+        visibleItems += filteredItems.length;
+
+        const section = document.createElement("section");
+        section.className = "cat" + (q ? " open" : "");
+
+        const header = document.createElement("button");
+        header.className = "cat-header";
+        header.type = "button";
+        header.innerHTML = `<span>${cat.title}</span><span class="badge">${filteredItems.length}</span>`;
+        header.addEventListener("click", () => {
+          section.classList.toggle("open");
+        });
+
+        const list = document.createElement("ol");
+        list.className = "cat-list";
+        filteredItems.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          list.appendChild(li);
+        });
+
+        section.appendChild(header);
+        section.appendChild(list);
+        categoriesEl.appendChild(section);
+      });
+
+      emptyState.style.display = visibleCats === 0 ? "block" : "none";
+      statsEl.textContent = `${visibleCats} категорий · ${visibleItems} вопросов`;
+    }
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const pool = getActiveData().flatMap((cat) =>
+        cat.items.map((text) => ({ cat: cat.title, text }))
+      );
+      if (pool.length === 0) {
+        randomCatEl.textContent = "Нет активных категорий";
+        randomModeEl.textContent = "Режим: —";
+        randomModeEl.className = "mode-pill";
+        randomTextEl.textContent = "Включи хотя бы одну категорию галочкой ниже.";
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const isBid = Math.random() < 0.5;
+      randomCatEl.textContent = pick.cat;
+      randomModeEl.textContent = isBid ? "Режим: Ставка (кто больше)" : "Режим: По очереди";
+      randomModeEl.className = isBid ? "mode-pill bid" : "mode-pill";
+      randomTextEl.textContent = pick.text;
+    });
+
+    gamesToggle.addEventListener("change", () => render(searchInput.value));
+    cinemaToggle.addEventListener("change", () => render(searchInput.value));
+    animeToggle.addEventListener("change", () => render(searchInput.value));
+    subcultureOnlyToggle.addEventListener("change", () => {
+      if (subcultureOnlyToggle.checked) {
+        gamesToggle.checked = true;
+        cinemaToggle.checked = true;
+        animeToggle.checked = true;
+      }
+      render(searchInput.value);
+    });
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".cat").forEach((el) => el.classList.add("open"));
+    });
+
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".cat").forEach((el) => el.classList.remove("open"));
+    });
+
+    searchInput.addEventListener("input", (e) => render(e.target.value));
+
+    render();
+
+    // ══════════════════ ИГРА 2: КРОКОДИЛ — БАЗА СЛОВ ══════════════════
+    const KROK_WORDS = [
+      {
+        title: "Персонажи и люди",
+        words: [
+          "Баба-яга", "Гарри Поттер", "Дед Мороз", "Дональд Трамп", "Дядя Стёпа", "Емеля на печи", "Золушка", "Иван Грозный", "Космонавт", "Леонардо да Винчи", "Мона Лиза", "Наполеон", "Николай II", "Пётр I", "Пожарный", "Программист", "Робин Гуд", "Стоматолог", "Сурок", "Таксист", "Терминатор", "Уборщица", "Фараон", "Шерлок Холмс", "Юлий Цезарь", "Юрий Гагарин", "Водолаз", "Дирижёр", "Клоун", "Милиционер", "Пекарь", "Пират", "Сапожник", "Супермен", "Тираннозавр", "Хирург", "Человек-паук", "Штангист", "Балерина", "Экскаваторщик", "Мумия", "Шаман", "Фокусник", "Боксёр", "Чарли Чаплин", "Майкл Джексон", "Бэтмен", "Буратино", "Незнайка", "Чебурашка", "Александр Пушкин", "Пеле", "Шварценеггер", "Анна Каренина", "Дед Мороз со Снегурочкой", "Стюардесса", "Бармен", "Нотариус", "Пастух", "Дрессировщик", "Меценат", "Гопник", "Блогер", "Охранник", "Фармацевт", "Ювелир", "Папарацци", "Официант", "Художник-авангардист", "Ведьма из сказки", "Илья Муромец", "Робинзон Крузо", "Кутузов", "Пётр Чайковский", "Антон Чехов", "Билл Гейтс", "Мастер на все руки", "Снегурочка", "Почтальон Печкин", "Кот Леопольд", "Дядя Миша", "Доктор Айболит", "Царь Салтан", "Соловей-разбойник"
+        ]
+      },
+      {
+        title: "Кино и мультфильмы",
+        words: [
+          "Титаник", "Матрица", "Аватар", "Терминатор", "Звёздные войны", "Гарри Поттер", "Шрек", "Король Лев", "Холодное сердце", "История игрушек", "Властелин колец", "Игра престолов", "Один дома", "Форрест Гамп", "Пираты Карибского моря", "Человек-паук", "Начало", "Джокер", "Веном", "Операция «Ы»", "Иван Васильевич меняет профессию", "Служебный роман", "Бриллиантовая рука", "Гарри и глобус", "Жизнь Пи", "Аватар: Путь воды", "Чебурашка", "Маша и Медведь", "Ну, погоди!", "Том и Джерри", "Симпсоны", "Губка Боб", "Котопёс", "Южный парк", "Ведьмак", "Друзья", "Теория большого взрыва", "Во все тяжкие", "Очень странные дела", "Ходячие мертвецы", "Секретные материалы", "Достать ножи", "Крепкий орешек", "Назад в будущее", "Малыш и Карлсон", "Ералаш", "Смешарики", "Винни-Пух", "Фиксики", "Похороны Сталина", "Гарри Поттер и кубок огня", "Корпорация монстров", "Вверх", "ВАЛЛ-И", "Рататуй", "Кунг-фу Панда", "Мадагаскар", "Зверополис", "Гравити Фолз", "Рик и Морти", "Клинок, рассекающий демонов", "Блич", "Доктор Кто", "Склифосовский", "Универ", "Сваты", "Папины дочки", "Ментовские войны", "Старик Хоттабыч", "Профессор Снейп", "Скар", "Муфаса", "Миньоны", "Гарри в Хогвартсе", "Голодные игры", "Бегущий в лабиринте", "Дюна", "Чубакка", "Хранитель времени", "Кот в сапогах", "Алёша Попович и Тугарин", "Илья Муромец и Соловей", "Князь Владимир", "Карлсон у окна", "Ну погоди в деревне", "Тайна третьей планеты", "Простоквашино"
+        ]
+      },
+      {
+        title: "Животные",
+        words: [
+          "Жираф", "Пингвин", "Крокодил", "Улитка", "Ёжик", "Слон", "Кенгуру", "Осьминог", "Колибри", "Муравьед", "Хамелеон", "Дятел", "Ленивец", "Коала", "Бегемот", "Носорог", "Дикобраз", "Скунс", "Панда", "Фламинго", "Кит", "Дельфин", "Медуза", "Пчела", "Паук", "Орёл", "Страус", "Верблюд", "Утка", "Коза", "Петух", "Кошка", "Медведь", "Волк", "Лиса", "Белка", "Хомяк", "Попугай", "Сова", "Акула", "Пиявка", "Скорпион", "Тюлень", "Зебра", "Обезьяна", "Кролик", "Лягушка", "Гусеница", "Крот", "Уж", "Собака во дворе", "Рыба-клоун", "Морж", "Бобр", "Барсук", "Ласка", "Суррикат", "Тапир", "Капибара", "Песец", "Волк из мультика", "Кот из дома", "Таракан", "Светлячок", "Кальмар", "Морской конёк", "Летучая мышь", "Королевская кобра", "Божья коровка", "Черепаха с панцирем", "Хорёк", "Голубь на площади", "Воробей", "Синица", "Стриж", "Форель", "Карась", "Ёрш", "Налим", "Олень-рогач", "Лось", "Заяц в сугробе", "Морская свинка", "Жаба", "Тритон", "Овод"
+        ]
+      },
+      {
+        title: "Еда и напитки",
+        words: [
+          "Борщ", "Пельмени", "Шашлык", "Оливье", "Селёдка под шубой", "Пицца", "Суши", "Холодец", "Блины", "Сырники", "Мороженое", "Арбуз", "Банан", "Чеснок", "Лук", "Торт с мастикой", "Кофе", "Чай с лимоном", "Квас", "Пиво", "Шампанское", "Кола", "Компот", "Мандарин", "Кукуруза в банке", "Яичница", "Отбивная", "Макароны по-флотски", "Кисель", "Плов", "Пончик", "Круассан", "Пряник", "Огурец", "Картофельное пюре", "Грибной суп", "Шоколад", "Мёд", "Гречка", "Окрошка", "Кулебяка", "Вареники", "Хачапури", "Хинкали", "Кефир", "Ряженка", "Сыр косичка", "Бублики", "Батон", "Жареная картошка", "Маринованные огурцы", "Пастила", "Сгущёнка", "Оливье в ведре", "Компот из сухофруктов", "Тархун", "Лимонад", "Газировка", "Макароны с сосиской", "Пюре с котлетой", "Пельмени из морозилки", "Бутерброд с икрой", "Арбуз на пляже", "Мороженое в вафельном стакане", "Холодец из мяса", "Щи со сметаной", "Блины с вареньем"
+        ]
+      },
+      {
+        title: "Природа и погода",
+        words: [
+          "Гроза", "Радуга", "Снегопад", "Вулкан", "Водопад", "Песчаная буря", "Северное сияние", "Землетрясение", "Цунами", "Туман", "Метель", "Гололёд", "Смерч", "Лавина", "Засуха", "Наводнение", "Луна", "Солнце", "Полярная звезда", "Коралловый риф", "Джунгли", "Пустыня", "Болото", "Степь", "Ледник", "Пещера", "Гейзер", "Млечный Путь", "Затмение", "Грибной дождь", "Роса на траве", "Иней", "Шторм", "Мороз и солнце", "Духота", "Ветер в лицо", "Первый снег", "Гроза в деревне", "Кислотный дождь", "Гейзер в Исландии", "Солнечный зайчик", "Громкие раскаты", "Закат на море", "Рассвет", "Полнолуние", "Лесной пожар", "Оползень", "Штиль", "Бриз", "Снежные заносы", "Гололёд зимой", "Весенний паводок", "Горная вершина", "Озеро в лесу", "Тайга", "Просека", "Родник в лесу"
+        ]
+      },
+      {
+        title: "Предметы быта",
+        words: [
+          "Пылесос", "Утюг", "Зубная щётка", "Зеркало", "Вентилятор", "Микроволновка", "Стиральная машина", "Духовка", "Утюг и гладильная доска", "Будильник", "Швабра", "Веник", "Табуретка", "Шкаф", "Холодильник", "Чайник", "Сковорода", "Пуговица", "Зонт", "Очки", "Перчатка", "Тапочки", "Подушка", "Одеяло", "Спичка", "Свеча", "Лампочка", "Розетка", "Батарейка", "Штатив", "Термос", "Ножницы", "Молоток", "Свёрла", "Вентилятор на потолке", "Одеяло с дыркой", "Шарф", "Стол для пикника", "Веник для бани", "Мыльница", "Полочка", "Плюшевый заяц", "Бабушкина шкатулка", "Пульт от телевизора", "Радиоприёмник", "Счёты", "Наперсток", "Кухонные весы", "Фен", "Кулер", "Дверной глазок", "Пылесос-робот", "Сковорода для блинов", "Поварёшка", "Самовар", "Бабушкины часы", "Ковёр на стене", "Хрусталь в серванте", "Ваза с цветами", "Ящик с инструментами", "Коробка из-под обуви", "Лестница-стремянка", "Фонарик", "Утюг с паром", "Цветочный горшок", "Пыль на полке", "Сырная доска", "Разделочная доска", "Кухонный комбайн"
+        ]
+      },
+      {
+        title: "Эмоции и состояния",
+        words: [
+          "Смех", "Зевота", "Плач", "Икота", "Чих", "Тошнота", "Паника", "Восторг", "Смущение", "Скука", "Удивление", "Гнев", "Ревность", "Лень", "Голод", "Жажда", "Сонливость", "Страх", "Умиление", "Гордость", "Ненависть", "Скука смертная", "Влюблённость", "Шок", "Растерянность", "Зависть", "Испуг", "Стыд", "Вдохновение", "Апатия", "Раздражение", "Ностальгия", "Нетерпение", "Спокойствие", "Тоска по дому", "Азарт", "Тревога", "Досада", "Ажиотаж", "Оцепенение", "Безразличие", "Тревога перед экзаменом", "Радость встречи", "Грусть от расставания", "Усталость после работы", "Бодрость с утра", "Скука в поезде", "Терпение", "Упрямство", "Внутренний голос"
+        ]
+      },
+      {
+        title: "Профессии и работа",
+        words: [
+          "Водитель автобуса", "Полицейский", "Повар", "Ветеринар", "Парикмахер", "Почтальон", "Учитель", "Продавец", "Бухгалтер", "Сантехник", "Электрик", "Пожарный", "Лётчик", "Моряк", "Дворник", "Официант", "Водитель трамвая", "Маляр", "Массажист", "Фотограф", "Модельер", "Сварщик", "Агроном", "Металлург", "Шахтёр", "Библиотекарь", "Судья", "Таксидермист", "Кинолог", "Гид", "Переводчик", "Аудитор", "Спасатель", "Сомелье", "Гончар", "Плотник", "Риелтор", "Логист", "Фермер", "Ткач", "Клоун в цирке", "Няня", "Курьер", "Инкассатор", "Бурильщик", "Косметолог", "Врач скорой помощи", "Строитель крановщик", "Тракторист", "Пасечник", "Доярка", "Кузнец", "Пекарь в булочной", "Библиотекарь в зале", "Лесник", "Егерь", "Рыбак с сетью", "Экскурсовод", "Бариста", "Повар в столовой", "Дальнобойщик", "Кондуктор"
+        ]
+      },
+      {
+        title: "Спорт и игры",
+        words: [
+          "Футбол", "Хоккей", "Теннис", "Шахматы", "Бокс", "Плавание", "Прыжки в длину", "Метание ядра", "Фигурное катание", "Бобслей", "Кёрлинг", "Стрельба из лука", "Гребля", "Скалолазание", "Борьба сумо", "Гимнастика", "Бадминтон", "Гольф", "Регби", "Волейбол", "Игра в прятки", "Морской бой", "Настольный теннис", "Дартс", "Перетягивание каната", "Прыжки на батуте", "Прыжок с парашютом", "Бег с препятствиями", "Синхронное плавание", "Пейнтбол", "Скалодром", "Спортивная ходьба", "Игра в городки", "Шахматы вслепую", "Пляжный волейбол", "Стрельба из пневматики", "Прыжки в воду", "Велогонка", "Мотоспорт", "Фигурное катание на льду", "Сноуборд", "Борьба на руках", "Альпинизм", "Пулевая стрельба", "Киберспорт", "Футбол во дворе", "Хоккей с мячом", "Фехтование", "Тяжёлая атлетика", "Прыжок с вышки"
+        ]
+      },
+      {
+        title: "Транспорт",
+        words: [
+          "Самокат", "Велосипед", "Трамвай", "Троллейбус", "Метро", "Вертолёт", "Подводная лодка", "Поезд", "Танк", "Бетономешалка", "Снегоуборочная машина", "Конвейер", "Канатная дорога", "Роликовые коньки", "Самокат электрический", "Гидроцикл", "Воздушный шар", "Парашют", "Ковш экскаватора", "Пожарная лестница", "Мотоцикл с коляской", "Бензовоз", "Электробус", "Дирижабль", "Плот", "Батут-трамплин", "Вагонетка", "Самолёт-кукурузник", "Бульдозер", "Паровой каток", "Трамвай на рельсах", "Тюбинг", "Пожарная машина", "Скорая помощь", "Мусоровоз", "Самосвал", "Спортивная машина", "Кабриолет", "Электромобиль", "Квадроцикл", "Ледокол", "Плот на реке", "Вертолёт санитарной авиации", "Снегоход"
+        ]
+      },
+      {
+        title: "Быт и ситуации",
+        words: [
+          "Очередь в поликлинике", "Ссора соседей", "Спор в чате", "Сосед с дрелью", "Ремонт", "Переезд", "Пробка на дороге", "Отключение света", "Утро понедельника", "Свадьба", "Похороны", "Выпускной", "Первое свидание", "Родительское собрание", "Забыл пароль", "Скайп с бабушкой", "Обед в офисе", "Пикник", "Поход в кино", "Дежурство в школе", "Обед в столовой", "Чтение перед сном", "Проснуться в 6 утра", "Забыл ключи", "Потерял кошелёк", "Первый рабочий день", "Очередь в банке", "Ссора из-за парковки", "Готовка борща", "Уборка в субботу", "Пересмотр старых фото", "Сбор чемодана в отпуск", "Отключили горячую воду", "Сон под будильник", "Падение с самоката", "Разбил вазу", "Опоздал на поезд", "Забыл зонт", "Потерял телефон", "Очередь в столовой", "Сосед сверлит стену", "Порванный носок", "Проспал будильник", "Кот скинул ёлку", "Перегрелся телефон", "Смыло шампунь", "Не работает интернет"
+        ]
+      },
+      {
+        title: "Музыка и искусство",
+        words: [
+          "Гитара", "Скрипка", "Барабан", "Саксофон", "Орган", "Балалайка", "Аккордеон", "Рок-концерт", "Хор", "Караоке", "Опера", "Балет", "Народный танец", "Брейк-данс", "Художник и мольберт", "Граффити", "Скульптура", "Фотоаппарат", "Симфоническая оркестровая яма", "Барабанная установка", "Флейта", "Губная гармошка", "Труба", "Космическая опера", "Папирус и перо", "Фреска", "Танцы на столе", "Выступление на сцене", "Гитара у костра", "Хор ветеранов", "Уличный музыкант", "Мольберт на пляже", "Балетная пачка", "Большой театр", "Песня в караоке", "Барабанная дробь", "Народный хоровод", "Концерт на площади"
+        ]
+      },
+      {
+        title: "Фэнтези и фольклор",
+        words: [
+          "Дракон", "Единорог", "Вампир", "Оборотень", "Привидение", "Гном", "Эльф", "Фея", "Зомби", "Русалка", "Леший", "Кикимора", "Русский богатырь", "Гоблин", "Волшебная палочка", "Ковёр-самолёт", "Скатерть-самобранка", "Кощей Бессмертный", "Змей Горыныч", "Камень на распутье", "Источник живой воды", "Джинн из лампы", "Циклоп", "Тролль", "Гарпия", "Кентавр", "Сирена", "Волшебник в башне", "Заклинание вслух", "Гномья шахта", "Проклятие лягушки", "Волшебное кольцо", "Меч-кладенец", "Пещера дракона", "Запретный лес", "Гном с киркой", "Огненный шар", "Летающий ковёр", "Волшебное зелье", "Портал в другой мир", "Заколдованный замок", "Белая ворона", "Колдун в шляпе"
+        ]
+      },
+      {
+        title: "Хобби и увлечения",
+        words: [
+          "Рыбалка", "Вязание", "Грибная охота", "Фотография", "Коллекционирование марок", "Разведение кактусов", "Кулинарный блог", "Домик из спичек", "Скрапбукинг", "Йога", "Бег по утрам", "Пазлы", "Аквариумистика", "Поход с палаткой", "Оригами", "Слепить снеговика", "Пускать воздушных змеев", "Кастомизация обуви", "Сборка модели корабля", "Изучение языков", "Кружок танцев", "Игра на гитаре у костра", "Вышивка крестиком", "Моделирование из бумаги", "Пикник с пледом", "Наблюдение за птицами", "Плетение из бисера", "Поход на байдарках", "Сбор грибов", "Скейтборд", "Игра в настольный футбол", "Пазл на 5000 деталей", "Выращивание помидоров", "Фотография на телефоне", "Изучение созвездий", "Бег в парке", "Резьба по дереву"
+        ]
+      },
+      {
+        title: "Российская специфика",
+        words: [
+          "Гараж", "Дача на 6 соток", "Маршрутка", "Салат оливье", "Баня с веником", "Пельмени налепить", "Шашлыки на майские", "Олимпийский мишка", "Белая берёза", "Дети в саду", "Пятиэтажка", "Домофон", "Коммуналка", "Зимой в валенках", "Чай с баранками", "Селедка под шубой", "Курить на балконе", "Гаражи у дома", "Баня в субботу", "Майские праздники", "Дачный урожай", "Метро в час пик", "Очередь на почте", "Дом культуры", "Соседи сверху", "Старый диван на балконе", "Зимняя резина", "Спор из-за парковки", "Лоджия", "Дачный участок", "Прополка грядок", "Вишнёвый сад", "Колодец во дворе", "Сарай с инструментами", "Дрова на зиму", "Банный веник", "Метель за окном", "Шашлык на майские", "Городок на выходных"
+        ]
+      },
+    ];
+
+    // ══════════════════ ИГРА 2: КРОКОДИЛ — ЛОГИКА ══════════════════
+
+    // Готовые живые словосочетания — иногда подставляются вместо одного слова
+    const KROK_PHRASES = [
+      "Красная площадь", "Золотая рыбка", "Спать на работе", "Кот в мешке",
+      "Белая ворона", "Сломанный телефон", "Мышиная возня", "Тихий час",
+      "Пятое колесо", "Мокрая курица", "Стреляный воробей", "Заячья губа",
+      "Медвежья услуга", "Козёл отпущения", "Тёмная лошадка", "Голодный студент",
+      "Утренний кофе", "Вечный двигатель", "Летящая тарелка", "Круглый отличник",
+      "Солнечный удар", "Гром среди ясного неба", "Дым коромыслом", "Закипела кровь",
+      "Холодный расчёт", "Горячая голова", "Валять дурака", "Бить баклуши",
+      "Водить за нос", "Держать слово", "Ловить рыбу в мутной воде",
+      "Плясать под дудку", "Сидеть на двух стульях", "Мерить на свой аршин",
+      "Медвежий угол", "Обещанного три года ждут", "Первый блин комом",
+      "Рыбка из аквариума", "Тяжёлый характер", "Лёгкая рука", "Пустой номер",
+      "Кислый вид", "Острый язык", "Длинный язык", "Свежая голова",
+      "Дырявая память", "Железная логика", "Каменное лицо", "Сладкая жизнь",
+      "Соль на рану", "Сыр в масле кататься", "Хлебом не корми", "Чай с баранками",
+      "Сломанный будильник", "Пустая кастрюля", "Сковородка в огне",
+      "Гриб после дождя", "Огород без сорняков", "Пыльная полка",
+      "Порванный носок", "Тёплая шапка", "Новая метла", "Старый друг",
+      "Забытый зонт", "Утренняя пробежка", "Поздний ужин", "Долгая дорога"
+    ];
+
+    const krokWordsEl = document.getElementById("krokWords");
+    const krokMetaEl = document.getElementById("krokMeta");
+    const krokCatLabelEl = document.getElementById("krokCatLabel");
+    const krokTimerEl = document.getElementById("krokTimer");
+    const krokBoxEl = document.querySelector(".krok-box");
+    const krokNextBtn = document.getElementById("krokNextBtn");
+    const krokGuessBtn = document.getElementById("krokGuessBtn");
+    const krokSkipBtn = document.getElementById("krokSkipBtn");
+    const krokTimerBtn = document.getElementById("krokTimerBtn");
+    const krokCatRowEl = document.getElementById("krokCatRow");
+    const krokPoolInfoEl = document.getElementById("krokPoolInfo");
+    const wordCountRow = document.getElementById("wordCountRow");
+    const timeRow = document.getElementById("timeRow");
+
+    const krokState = {
+      pool: 0,
+      current: null,          // { words: [...], linked: "..."|null, cat: "..." }
+      history: [],            // последние 60 комбинаций (для антиповтора)
+      scores: { guess: 0, skip: 0 },
+      timer: { id: null, left: 60, running: false, total: 60, expired: false }
+    };
+
+    // ── категории: строим чипы ──
+    KROK_WORDS.forEach((cat, i) => {
+      const label = document.createElement("label");
+      label.className = "chip";
+      label.innerHTML = `<input type="checkbox" data-cat="${i}" checked><span>${cat.title}</span>`;
+      krokCatRowEl.appendChild(label);
+    });
+
+    function krokActiveCategories() {
+      const boxes = [...krokCatRowEl.querySelectorAll("input[data-cat]")].filter((b) => b.checked);
+      return boxes.map((b) => KROK_WORDS[+b.dataset.cat]);
+    }
+
+    function krokActiveWordCounts() {
+      const vals = [...wordCountRow.querySelectorAll("input[type=checkbox]")]
+        .filter((b) => b.checked)
+        .map((b) => parseInt(b.value, 10));
+      return vals.length ? vals : [2];
+    }
+
+    function krokRoundTime() {
+      const r = timeRow.querySelector("input[name=roundTime]:checked");
+      return r ? parseInt(r.value, 10) : 60;
+    }
+
+    function krokRefreshPool() {
+      const cats = krokActiveCategories();
+      krokState.pool = cats.reduce((sum, c) => sum + c.words.length, 0);
+      krokPoolInfoEl.textContent = krokState.pool === 0
+        ? "Включи хотя бы одну категорию"
+        : `В пуле: ${krokState.pool} слов в ${cats.length} категориях`;
+      krokPoolInfoEl.classList.toggle("bad", krokState.pool === 0);
+    }
+
+    function krokRandomWord(cat) {
+      return cat.words[Math.floor(Math.random() * cat.words.length)];
+    }
+
+    function krokBuildCombo() {
+      const cats = krokActiveCategories();
+      if (!cats.length) return null;
+
+      const counts = krokActiveWordCounts();
+      const n = counts[Math.floor(Math.random() * counts.length)];
+      const words = [];
+      let linked = null;
+      let fromCat = null;
+
+      // Иногда (≈45%) одно из мест занимает живое словосочетание
+      if (Math.random() < 0.45) {
+        linked = KROK_PHRASES[Math.floor(Math.random() * KROK_PHRASES.length)];
+      }
+
+      const slots = linked ? n - 1 : n;
+      const used = new Set();
+      for (let i = 0; i < slots; i++) {
+        const cat = cats[Math.floor(Math.random() * cats.length)];
+        if (!fromCat) fromCat = cat;
+        let w = krokRandomWord(cat);
+        let guard = 0;
+        while (used.has(w) && guard++ < 40) w = krokRandomWord(cat);
+        used.add(w);
+        words.push(w);
+      }
+
+      // Вставляем словосочетание в случайную позицию
+      if (linked) {
+        const pos = Math.floor(Math.random() * (words.length + 1));
+        words.splice(pos, 0, linked);
+      }
+
+      const key = words.join("|");
+      if (krokState.history.includes(key)) {
+        // повтор — пробуем ещё раз (не больше 6 попыток, потом сдаёмся)
+        if (krokState.attempts !== undefined && krokState.attempts < 6) {
+          krokState.attempts = (krokState.attempts || 0) + 1;
+          return krokBuildCombo();
+        }
+      }
+      krokState.attempts = 0;
+
+      krokState.history.push(key);
+      if (krokState.history.length > 60) krokState.history.shift();
+
+      return { words, linked, cat: fromCat ? fromCat.title : "—" };
+    }
+
+    function krokRenderCombo() {
+      const cur = krokState.current;
+      if (!cur) {
+        krokWordsEl.classList.add("placeholder");
+        krokWordsEl.textContent = "Нажми «Показать слово», чтобы вытянуть словосочетание для показа.";
+        krokMetaEl.textContent = "";
+        krokCatLabelEl.textContent = "";
+        return;
+      }
+      krokWordsEl.classList.remove("placeholder");
+      krokWordsEl.innerHTML = cur.words
+        .map((w) => `<span class="w${w === cur.linked ? " link" : ""}">${w}</span>`)
+        .join("");
+      krokCatLabelEl.textContent = "Категория: " + cur.cat;
+      krokMetaEl.textContent = `${cur.words.length} ${krokDeclWords(cur.words.length)} · ${cur.linked ? "со словосочетанием" : "отдельные слова, не связаны между собой"}`;
+    }
+
+    function krokDeclWords(n) {
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return "слово";
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "слова";
+      return "слов";
+    }
+
+    function krokNext() {
+      const combo = krokBuildCombo();
+      if (!combo) {
+        krokState.current = null;
+        krokRenderCombo();
+        krokWordsEl.classList.add("placeholder");
+        krokWordsEl.textContent = "Нет активных категорий — включи хотя бы одну галочкой ниже.";
+        return;
+      }
+      krokState.current = combo;
+      krokRenderCombo();
+      if (!krokState.timer.running) krokStartTimer();
+    }
+
+    function krokUpdateScores() {
+      document.getElementById("k1Score").textContent = krokState.scores.guess;
+      document.getElementById("k2Score").textContent = krokState.scores.skip;
+    }
+
+    // ── таймер ──
+    function krokPaintTimer() {
+      const t = krokState.timer;
+      krokTimerEl.textContent = t.left;
+      const low = t.left <= 10;
+      krokTimerEl.classList.toggle("time-low", low);
+      krokTimerEl.style.color = low ? "#fca5a5" : t.expired ? "#fca5a5" : "#6ee7b7";
+    }
+
+    function krokStartTimer() {
+      const t = krokState.timer;
+      if (t.running) return;
+      if (t.expired || t.left <= 0) {
+        t.total = krokRoundTime();
+        t.left = t.total;
+        t.expired = false;
+      }
+      t.running = true;
+      krokTimerBtn.textContent = "Стоп таймер";
+      krokPaintTimer();
+      t.id = setInterval(() => {
+        if (t.left <= 0) { krokStopTimer(true); return; }
+        t.left--;
+        krokPaintTimer();
+      }, 1000);
+    }
+
+    function krokStopTimer(expired) {
+      const t = krokState.timer;
+      if (t.id) clearInterval(t.id);
+      t.id = null;
+      t.running = false;
+      krokTimerBtn.textContent = "Старт таймер";
+      if (expired) {
+        t.expired = true;
+        t.left = 0;
+        krokPaintTimer();
+        krokMetaEl.textContent = "Время вышло";
+      }
+    }
+
+    function krokResetTimer() {
+      krokStopTimer(false);
+      krokState.timer.total = krokRoundTime();
+      krokState.timer.left = krokState.timer.total;
+      krokState.timer.expired = false;
+      krokTimerBtn.textContent = "Старт таймер";
+      krokPaintTimer();
+    }
+
+    // ── кнопки ──
+    krokNextBtn.addEventListener("click", krokNext);
+
+    krokGuessBtn.addEventListener("click", () => {
+      krokState.scores.guess++;
+      krokUpdateScores();
+      krokNext();
+    });
+
+    krokSkipBtn.addEventListener("click", () => {
+      krokState.scores.skip++;
+      krokUpdateScores();
+      krokNext();
+    });
+
+    document.getElementById("k1AddBtn").addEventListener("click", () => {
+      krokState.scores.guess++; krokUpdateScores();
+    });
+    document.getElementById("k2AddBtn").addEventListener("click", () => {
+      krokState.scores.skip++; krokUpdateScores();
+    });
+    document.getElementById("k1ResetBtn").addEventListener("click", () => {
+      krokState.scores.guess = 0; krokUpdateScores();
+    });
+    document.getElementById("k2ResetBtn").addEventListener("click", () => {
+      krokState.scores.skip = 0; krokUpdateScores();
+    });
+
+    krokTimerBtn.addEventListener("click", () => {
+      if (krokState.timer.running) krokStopTimer(false);
+      else krokStartTimer();
+    });
+
+    timeRow.addEventListener("change", () => {
+      if (!krokState.timer.running) krokResetTimer();
+    });
+
+    krokCatRowEl.addEventListener("change", () => { krokRefreshPool(); });
+    wordCountRow.addEventListener("change", () => {
+      if (!krokActiveWordCounts().length) {
+        wordCountRow.querySelector("input[value=2]").checked = true;
+      }
+    });
+
+    document.getElementById("krokAllOn").addEventListener("click", () => {
+      krokCatRowEl.querySelectorAll("input[data-cat]").forEach((b) => (b.checked = true));
+      krokRefreshPool();
+    });
+    document.getElementById("krokAllOff").addEventListener("click", () => {
+      krokCatRowEl.querySelectorAll("input[data-cat]").forEach((b) => (b.checked = false));
+      krokRefreshPool();
+    });
+
+    // ── переключение игр ──
+    const tabGame1 = document.getElementById("tabGame1");
+    const tabGame2 = document.getElementById("tabGame2");
+    const tabGame3 = document.getElementById("tabGame3");
+    const game1El = document.getElementById("game1");
+    const game2El = document.getElementById("game2");
+    const game3El = document.getElementById("game3");
+    const gameTitleEl = document.getElementById("gameTitle");
+
+    const GAME_TITLES = {
+      1: "Назови N — база тейков",
+      2: "Крокодил — покажи и угадай",
+      3: "Обратная песня — угадай по заду наперёд"
+    };
+
+    function showGame(which) {
+      const n = Number(which);
+      game1El.hidden = n !== 1;
+      game2El.hidden = n !== 2;
+      game3El.hidden = n !== 3;
+      [[tabGame1, 1], [tabGame2, 2], [tabGame3, 3]].forEach(([tab, id]) => {
+        if (!tab) return;
+        tab.classList.toggle("active", id === n);
+        tab.setAttribute("aria-selected", String(id === n));
+      });
+      gameTitleEl.textContent = GAME_TITLES[n] || GAME_TITLES[1];
+      if (n === 2) {
+        krokRefreshPool();
+        if (!krokState.timer.total) krokResetTimer();
+      } else if (n === 3) {
+        revStopPlayback();
+      } else {
+        render(searchInput.value);
+      }
+    }
+
+    tabGame1.addEventListener("click", () => showGame(1));
+    tabGame2.addEventListener("click", () => showGame(2));
+    tabGame3.addEventListener("click", () => showGame(3));
+
+    // ══════════════════ ИГРА 3: ОБРАТНАЯ ПЕСНЯ — ЛОГИКА ══════════════════
+
+    const revEl = {
+      box: document.getElementById("revBox"),
+      stepLabel: document.getElementById("revStepLabel"),
+      timer: document.getElementById("revTimer"),
+      dots: document.getElementById("revSteps"),
+      panes: document.querySelectorAll("#game3 .rev-pane"),
+      recHint: document.getElementById("revRecordHint"),
+      recTime: document.getElementById("revRecordTime"),
+      recBar: document.getElementById("revRecordBar"),
+      recBtn: document.getElementById("revRecordBtn"),
+      stopBtn: document.getElementById("revStopBtn"),
+      demoBtn: document.getElementById("revDemoBtn"),
+      status: document.getElementById("revStatus"),
+      chunks: document.getElementById("revChunks"),
+      revealBtn: document.getElementById("revRevealBtn"),
+      repeatBtn: document.getElementById("revRepeatBtn"),
+      recChunks: document.getElementById("revRecChunks"),
+      playOrigBtn: document.getElementById("revPlayOrigBtn"),
+      compareBtn: document.getElementById("revCompareBtn"),
+      toAnswerBtn: document.getElementById("revToAnswerBtn"),
+      compareResult: document.getElementById("revCompareResult"),
+      chunkBar: document.getElementById("revChunkBar"),
+      answer: document.getElementById("revAnswer"),
+      backwardFullBtn: document.getElementById("revBackwardFullBtn"),
+      forwardBtn: document.getElementById("revForwardBtn"),
+      restartBtn: document.getElementById("revRestartBtn"),
+      info: document.getElementById("revInfo")
+    };
+
+    const REV_MAX_SEC = 20;
+
+    const revState = {
+      ctx: null,
+      stream: null,
+      proc: null,
+      src: null,
+      collecting: null,
+      recording: false,
+      recordStart: 0,
+      recordCap: 0,
+      recordTimer: null,
+      sampleRate: 44100,
+      original: null,      // Float32Array
+      variants: [],        // [{title, chunks:[{buf, start, len}]}]
+      userChunks: [],      // [Float32Array|null]
+      playing: null,
+      step: 1,
+      recordSlot: -1
+    };
+
+    function revCtx() {
+      if (!revState.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        revState.ctx = new AC();
+      }
+      if (revState.ctx.state === "suspended") revState.ctx.resume();
+      return revState.ctx;
+    }
+
+    function revChunkLen() {
+      const r = document.querySelector("input[name=chunkLen]:checked");
+      return r ? parseFloat(r.value) : 3;
+    }
+    function revMode() {
+      const r = document.querySelector("input[name=revMode]:checked");
+      return r ? r.value : "whole";
+    }
+    function revSpeed() {
+      const r = document.querySelector("input[name=revSpeed]:checked");
+      return r ? parseFloat(r.value) : 1;
+    }
+
+    // ── работа с сэмплами ──
+    function revReverseAll(samples) {
+      const out = new Float32Array(samples.length);
+      for (let i = 0, j = samples.length - 1; i < samples.length; i++, j--) out[i] = samples[j];
+      return out;
+    }
+
+    function revSplit(samples, sr, lenSec) {
+      const step = Math.max(1, Math.round(lenSec * sr));
+      const parts = [];
+      for (let i = 0; i < samples.length; i += step) {
+        parts.push(samples.subarray(i, Math.min(i + step, samples.length)));
+      }
+      return parts;
+    }
+
+    // Переворот порядка кусочков, внутри кусочка — как было
+    function revReverseChunkOrder(samples, sr, lenSec) {
+      const parts = revSplit(samples, sr, lenSec);
+      parts.reverse();
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const out = new Float32Array(total);
+      let o = 0;
+      parts.forEach((p) => { out.set(p, o); o += p.length; });
+      return out;
+    }
+
+    function revToBuffer(samples) {
+      const ctx = revCtx();
+      if (!ctx) return null;
+      const buf = ctx.createBuffer(1, Math.max(1, samples.length), revState.sampleRate);
+      buf.getChannelData(0).set(samples);
+      return buf;
+    }
+
+    function revDuration(samples) {
+      return samples ? samples.length / revState.sampleRate : 0;
+    }
+
+    function revFmt(sec) {
+      return sec.toFixed(1).replace(".", ",") + " с";
+    }
+
+    // ── воспроизведение ──
+    function revStopPlayback() {
+      if (revState.playing) {
+        try { revState.playing.stop(); } catch (e) {}
+        revState.playing = null;
+      }
+    }
+
+    function revPlayBuffer(buf, speed) {
+      const ctx = revCtx();
+      if (!ctx || !buf) return;
+      revStopPlayback();
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.playbackRate.value = speed || 1;
+      node.connect(ctx.destination);
+      revState.playing = node;
+      node.onended = () => { if (revState.playing === node) revState.playing = null; };
+      node.start();
+      return node;
+    }
+
+    function revPlaySamples(samples, speed) {
+      if (!samples || !samples.length) return null;
+      const buf = revToBuffer(samples);
+      return revPlayBuffer(buf, speed);
+    }
+
+    // ── захват микрофона ──
+    async function revEnsureStream() {
+      if (revState.stream && revState.stream.active) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        revSetStatus("Браузер не даёт доступ к микрофону. Открой файл через http:// или используй демо-режим.");
+        return false;
+      }
+      try {
+        revState.stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+            channelCount: 1
+          }
+        });
+        return true;
+      } catch (err) {
+        const name = err && err.name ? err.name : "";
+        if (name === "NotAllowedError") {
+          revSetStatus("Доступ к микрофону запрещён. Разреши его в настройках сайта и попробуй снова.");
+        } else if (name === "NotFoundError") {
+          revSetStatus("Микрофон не найден. Можно играть в демо-режиме с синтезатором.");
+        } else {
+          revSetStatus("Не удалось включить микрофон: " + (err.message || name));
+        }
+        return false;
+      }
+    }
+
+    function revSetStatus(text) {
+      revEl.status.textContent = text || "";
+    }
+
+    async function revStartRecord(capSec) {
+      if (revState.recording) return false;
+      const ctx = revCtx();
+      if (!ctx) { revSetStatus("Аудио недоступно в этом браузере."); return false; }
+      const ok = await revEnsureStream();
+      if (!ok) return false;
+
+      revState.sampleRate = ctx.sampleRate;
+      revState.collecting = [];
+      const source = ctx.createMediaStreamSource(revState.stream);
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      revState.proc = proc;
+      revState.src = source;
+      let peak = 0;
+
+      proc.onaudioprocess = (ev) => {
+        if (!revState.recording) return;
+        const inp = ev.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(inp.length);
+        copy.set(inp);
+        revState.collecting.push(copy);
+        let s = 0;
+        for (let i = 0; i < inp.length; i += 8) { const v = Math.abs(inp[i]); if (v > s) s = v; }
+        if (s > peak) peak = s;
+      };
+
+      source.connect(proc);
+      proc.connect(ctx.destination);
+
+      revState.recording = true;
+      revState.recordStart = performance.now();
+      revState.recordCap = capSec || REV_MAX_SEC;
+      revState.peak = 0;
+      revState.recordTimer = setInterval(revTickRecord, 80);
+      revTickRecord();
+      return true;
+    }
+
+    function revTickRecord() {
+      const elapsed = (performance.now() - revState.recordStart) / 1000;
+      const cap = revState.recordCap;
+      revEl.recTime.textContent = revFmt(elapsed);
+      const pct = Math.min(100, (elapsed / cap) * 100);
+      if (revEl.chunkBar && revState.recordSlot >= 0) revEl.chunkBar.style.width = pct + "%";
+      revEl.recBar.style.width = pct + "%";
+      revEl.recBar.classList.add("rec");
+      if (elapsed >= cap) revStopRecord();
+    }
+
+    function revStopRecord() {
+      if (!revState.recording) return null;
+      revState.recording = false;
+      if (revState.recordTimer) clearInterval(revState.recordTimer);
+      revState.recordTimer = null;
+
+      try { if (revState.proc) revState.proc.disconnect(); } catch (e) {}
+      try { if (revState.src) revState.src.disconnect(); } catch (e) {}
+      revState.proc = null;
+      revState.src = null;
+
+      const parts = revState.collecting || [];
+      revState.collecting = null;
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const out = new Float32Array(total);
+      let o = 0;
+      parts.forEach((p) => { out.set(p, o); o += p.length; });
+
+      revEl.recBar.style.width = "100%";
+      if (revEl.chunkBar) revEl.chunkBar.style.width = "0%";
+
+      const cb = revState.onStopSlot;
+      revState.onStopSlot = null;
+      if (cb) {
+        cb(revTrimSilence(out));
+        return null;
+      }
+      return out;
+    }
+
+    function revTrimSilence(samples, threshold) {
+      const th = threshold || 0.012;
+      let start = 0, end = samples.length - 1;
+      while (start < end && Math.abs(samples[start]) < th) start++;
+      while (end > start && Math.abs(samples[end]) < th) end--;
+      if (end - start < 400) return samples;
+      return samples.slice(start, end + 1);
+    }
+
+    // ── построение вариантов ──
+    function revBuildVariants() {
+      const samples = revState.original;
+      if (!samples) return;
+      const sr = revState.sampleRate;
+      const len = revChunkLen();
+      const mode = revMode();
+      const variants = [];
+
+      const wholeRev = revReverseAll(samples);
+      const orderRev = revReverseChunkOrder(samples, sr, len);
+
+      if (mode === "whole" || mode === "both") {
+        variants.push({
+          title: "Целиком задом наперёд",
+          chunks: revSplit(wholeRev, sr, len).map((p, i) => ({
+            samples: p, label: "Кусочек " + (i + 1)
+          }))
+        });
+      }
+      if (mode === "chunks" || mode === "both") {
+        variants.push({
+          title: "Кусочки в обратном порядке",
+          chunks: revSplit(orderRev, sr, len).map((p, i) => ({
+            samples: p, label: "Кусочек " + (i + 1)
+          }))
+        });
+      }
+      if (!variants.length) {
+        variants.push({
+          title: "Целиком задом наперёд",
+          chunks: revSplit(wholeRev, sr, len).map((p, i) => ({
+            samples: p, label: "Кусочек " + (i + 1)
+          }))
+        });
+      }
+      revState.variants = variants;
+    }
+
+    function revRenderChunks() {
+      revEl.chunks.innerHTML = "";
+      const speed = revSpeed();
+      revState.variants.forEach((variant, vi) => {
+        const wrap = document.createElement("div");
+        wrap.style.width = "100%";
+
+        const title = document.createElement("div");
+        title.className = "rev-hint";
+        title.style.margin = "10px 0 6px";
+        title.textContent = variant.title;
+        wrap.appendChild(title);
+
+        const row = document.createElement("div");
+        row.className = "rev-chunks";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "primary";
+        allBtn.textContent = "Слушать всё (" + revFmt(revDuration(revState.original)) + ")";
+        allBtn.addEventListener("click", () => {
+          const concat = revConcat(variant.chunks.map((c) => c.samples));
+          revPlaySamples(concat, speed);
+        });
+        row.appendChild(allBtn);
+
+        variant.chunks.forEach((chunk, ci) => {
+          const cell = document.createElement("div");
+          cell.className = "rev-chunk";
+          const n = document.createElement("span");
+          n.className = "n";
+          n.textContent = String(ci + 1);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "▶ " + revFmt(revDuration(chunk.samples));
+          btn.addEventListener("click", () => revPlaySamples(chunk.samples, speed));
+          cell.appendChild(n);
+          cell.appendChild(btn);
+          row.appendChild(cell);
+        });
+
+        wrap.appendChild(row);
+        revEl.chunks.appendChild(wrap);
+      });
+    }
+
+    function revConcat(parts) {
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const out = new Float32Array(total);
+      let o = 0;
+      parts.forEach((p) => { out.set(p, o); o += p.length; });
+      return out;
+    }
+
+    // ── шаг 3: повтор по кусочкам ──
+    function revRenderRecChunks() {
+      revEl.recChunks.innerHTML = "";
+      const variant = revState.variants[0];
+      if (!variant) return;
+      const speed = revSpeed();
+
+      const title = document.createElement("div");
+      title.className = "rev-hint";
+      title.style.margin = "0 0 6px";
+      title.textContent = "Слушай кусочек — повтори его задом наперёд. Потом сравни.";
+      revEl.recChunks.appendChild(title);
+
+      const row = document.createElement("div");
+      row.className = "rev-chunks";
+
+      variant.chunks.forEach((chunk, i) => {
+        const cell = document.createElement("div");
+        cell.className = "rev-chunk";
+
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = String(i + 1);
+        cell.appendChild(n);
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.textContent = "▶";
+        playBtn.title = "Слушать кусочек";
+        playBtn.addEventListener("click", () => revPlaySamples(chunk.samples, speed));
+        cell.appendChild(playBtn);
+
+        const recBtn = document.createElement("button");
+        recBtn.type = "button";
+        recBtn.textContent = "● Записать";
+        recBtn.dataset.slot = String(i);
+        const saved = revState.userChunks[i];
+        if (saved && saved.length) {
+          recBtn.classList.add("ok");
+          recBtn.textContent = "↻ Перезапись";
+        }
+        recBtn.addEventListener("click", async () => {
+          // повторный клик по тому же кусочку = остановить запись
+          if (revState.recording) {
+            if (revState.recordSlot === i) revStopRecord();
+            return;
+          }
+          revEl.compareResult.textContent = "Запись " + (i + 1) + "-го кусочка…";
+          const cap = revDuration(chunk.samples) + 0.6;
+          revState.recordSlot = i;
+          revState.onStopSlot = (samples) => {
+            revState.userChunks[i] = samples;
+            revRenderRecChunks();
+            revEl.recTime.textContent = "0,0 с";
+            revEl.recBar.style.width = "0%";
+            revEl.recBar.classList.remove("rec");
+            revEl.compareResult.textContent = samples && samples.length
+              ? "Кусочек " + (i + 1) + " записан: " + revFmt(revDuration(samples))
+              : "Запись пустая, попробуй ещё раз";
+          };
+          const ok = await revStartRecord(cap);
+          if (!ok) {
+            revState.onStopSlot = null;
+            revEl.compareResult.textContent = "";
+            return;
+          }
+          const el = revEl.recChunks.querySelector('button[data-slot="' + i + '"]');
+          if (el) { el.textContent = "■ Стоп"; el.classList.add("rec"); }
+        });
+        cell.appendChild(recBtn);
+
+        if (saved && saved.length) {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = revFmt(revDuration(saved));
+          cell.appendChild(tag);
+        }
+
+        row.appendChild(cell);
+      });
+
+      revEl.recChunks.appendChild(row);
+    }
+
+    // ── сравнение: корреляция огибающих ──
+    function revEnvelope(samples, win) {
+      const w = win || Math.round(revState.sampleRate * 0.04);
+      const n = Math.max(1, Math.floor(samples.length / w));
+      const env = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        let sum = 0;
+        const base = i * w;
+        for (let j = 0; j < w; j++) {
+          const v = samples[base + j] || 0;
+          sum += v * v;
+        }
+        env[i] = Math.sqrt(sum / w);
+      }
+      let max = 0;
+      for (let i = 0; i < n; i++) if (env[i] > max) max = env[i];
+      if (max > 0) for (let i = 0; i < n; i++) env[i] /= max;
+      return env;
+    }
+
+    function revEnvelopeScore(a, b) {
+      const ea = revEnvelope(a);
+      const eb = revEnvelope(b);
+      let best = -1;
+      const maxLag = Math.min(30, Math.max(ea.length, eb.length) - 1);
+      for (let lag = -maxLag; lag <= maxLag; lag++) {
+        let sa = 0, sb = 0, sab = 0;
+        const n = Math.min(ea.length, eb.length);
+        let cnt = 0;
+        for (let i = 0; i < n; i++) {
+          const j = i + lag;
+          if (j < 0 || j >= eb.length) continue;
+          const x = ea[i], y = eb[j];
+          sa += x * x; sb += y * y; sab += x * y; cnt++;
+        }
+        if (cnt < 4 || sa === 0 || sb === 0) continue;
+        const r = sab / Math.sqrt(sa * sb);
+        if (r > best) best = r;
+      }
+      return best < 0 ? 0 : best;
+    }
+
+    function revCompare() {
+      const variant = revState.variants[0];
+      if (!variant) return;
+      const rows = [];
+      let sum = 0, cnt = 0;
+      variant.chunks.forEach((chunk, i) => {
+        const mine = revState.userChunks[i];
+        if (!mine || !mine.length) return;
+        const score = revEnvelopeScore(chunk.samples, mine);
+        sum += score; cnt++;
+        rows.push(`Кусочек ${i + 1}: ${Math.round(score * 100)}%`);
+      });
+      if (!cnt) {
+        revEl.compareResult.textContent = "Ничего не записано. Запиши хотя бы один кусочек.";
+        return;
+      }
+      const avg = Math.round((sum / cnt) * 100);
+      let verdict = "Совсем не похоже — слушай ещё раз и пробуй снова.";
+      if (avg >= 75) verdict = "Очень близко! Ритм и паузы почти совпали.";
+      else if (avg >= 50) verdict = "Похоже по ритму, но кое-где сбился.";
+      else if (avg >= 30) verdict = "Есть общее, но ритм гуляет.";
+      revEl.compareResult.innerHTML =
+        `<strong>Совпадение: ${avg}%</strong> — ${verdict}<br>${rows.join(" · ")}`;
+    }
+
+    // ── шаг 4: ответ ──
+    function revShowAnswer() {
+      const variant = revState.variants[0];
+      const dur = revDuration(revState.original);
+      const chunks = variant ? variant.chunks.length : Math.ceil(dur / revChunkLen());
+      revEl.answer.innerHTML =
+        `<strong>Песня была перевёрнута задом наперёд.</strong><br>` +
+        `Длина оригинала: ${revFmt(dur)} · кусочков: ${chunks} по ${revChunkLen()} с<br>` +
+        `Режим переворота: ${revMode() === "chunks" ? "кусочки в обратном порядке" : "весь трек наоборот"}`;
+    }
+
+    // ── шаги ──
+    const REV_STEP_NAMES = ["Записать", "Слушать задом наперёд", "Повторить", "Ответ"];
+
+    function revSetStep(step) {
+      revState.step = step;
+      revEl.panes.forEach((p) => { p.hidden = Number(p.dataset.pane) !== step; });
+      revEl.dots.querySelectorAll(".rev-step-dot").forEach((d) => {
+        const n = Number(d.dataset.dot);
+        d.classList.toggle("current", n === step);
+        d.classList.toggle("done", n < step);
+      });
+      revEl.stepLabel.textContent = "Шаг " + step + " из 4 · " + REV_STEP_NAMES[step - 1];
+      if (step === 2) { revBuildVariants(); revRenderChunks(); revEl.timer.textContent = "—"; }
+      if (step === 3) { revBuildVariants(); revRenderRecChunks(); revEl.timer.textContent = "—"; }
+      if (step === 4) { revShowAnswer(); revEl.timer.textContent = "—"; }
+      if (step === 1) { revEl.timer.textContent = "—"; }
+    }
+
+    // ── демо-мелодия без микрофона ──
+    function revSynthDemo() {
+      const ctx = revCtx();
+      if (!ctx) { revSetStatus("Аудио недоступно в этом браузере."); return; }
+      const sr = ctx.sampleRate;
+      revState.sampleRate = sr;
+      const total = Math.round(sr * 6);
+      const out = new Float32Array(total);
+      const scale = [0, 2, 4, 7, 9, 12, 14, 16];
+      const base = 261.63;
+      const noteDur = 0.45;
+      const nNotes = Math.floor(6 / noteDur);
+      for (let i = 0; i < nNotes; i++) {
+        const semi = scale[Math.floor(Math.random() * scale.length)];
+        const f = base * Math.pow(2, semi / 12);
+        const start = Math.round(i * noteDur * sr);
+        const len = Math.round(noteDur * sr * 0.9);
+        for (let j = 0; j < len && start + j < total; j++) {
+          const t = j / sr;
+          const env = Math.min(1, j / (sr * 0.01)) * Math.exp(-t * 6);
+          const v = Math.sin(2 * Math.PI * f * t) * 0.45 + Math.sin(4 * Math.PI * f * t) * 0.15;
+          out[start + j] += v * env * 0.6;
+        }
+      }
+      revState.original = out;
+      revSetStatus("Демо-мелодия на 6 секунд готова — микрофон не нужен.");
+      revEl.recTime.textContent = revFmt(revDuration(out));
+      revEl.recBar.classList.remove("rec");
+      revEl.recBar.style.width = "100%";
+      revEl.repeatBtn.disabled = false;
+      revSetStep(2);
+    }
+
+    // ── обработчики шага 1 ──
+    revEl.recBtn.addEventListener("click", async () => {
+      if (revState.recording) return;
+      revSetStatus("");
+      const ok = await revStartRecord(REV_MAX_SEC);
+      if (!ok) return;
+      revEl.recBtn.disabled = true;
+      revEl.stopBtn.disabled = false;
+      revSetStatus("Идёт запись — пой или насвисти мелодию.");
+      revState.onStopSlot = null;
+    });
+
+    revEl.stopBtn.addEventListener("click", () => {
+      if (revState.onStopSlot) return; // запись кусочка управляется своей кнопкой
+      const raw = revStopRecord();
+      const samples = revTrimSilence(raw);
+      allRecordingUIReset();
+      if (!samples || samples.length < revState.sampleRate * 0.4) {
+        revSetStatus("Слишком короткая запись. Нужно хотя бы полсекунды.");
+        return;
+      }
+      revState.original = samples;
+      revEl.recTime.textContent = revFmt(revDuration(samples));
+      revSetStatus("Готово: " + revFmt(revDuration(samples)) + ". Теперь слушай задом наперёд.");
+      revState.userChunks = [];
+      revSetStep(2);
+    });
+
+    function allRecordingUIReset() {
+      revEl.recBtn.disabled = false;
+      revEl.stopBtn.disabled = true;
+      revEl.recBar.classList.remove("rec");
+    }
+
+    revEl.demoBtn.addEventListener("click", revSynthDemo);
+    revEl.repeatBtn.addEventListener("click", () => revSetStep(3));
+    revEl.toAnswerBtn.addEventListener("click", () => revSetStep(4));
+
+    revEl.revealBtn.addEventListener("click", () => {
+      revSetStatus("Подсказка: ниже — обычный, неперевёрнутый фрагмент.");
+      revPlaySamples(revState.original, revSpeed());
+    });
+
+    revEl.playOrigBtn.addEventListener("click", () => {
+      const variant = revState.variants[0];
+      if (!variant) return;
+      revPlaySamples(revConcat(variant.chunks.map((c) => c.samples)), revSpeed());
+    });
+
+    revEl.compareBtn.addEventListener("click", revCompare);
+
+    revEl.backwardFullBtn.addEventListener("click", () => {
+      if (!revState.original) return;
+      revPlaySamples(revReverseAll(revState.original), revSpeed());
+    });
+
+    revEl.forwardBtn.addEventListener("click", () => {
+      if (!revState.original) return;
+      revPlaySamples(revState.original, revSpeed());
+    });
+
+    revEl.restartBtn.addEventListener("click", () => {
+      revStopPlayback();
+      revState.original = null;
+      revState.variants = [];
+      revState.userChunks = [];
+      revState.onStopSlot = null;
+      revState.recordSlot = -1;
+      revEl.chunks.innerHTML = "";
+      revEl.recChunks.innerHTML = "";
+      revEl.compareResult.textContent = "";
+      revEl.recTime.textContent = "0,0 с";
+      revEl.recBar.style.width = "0%";
+      revEl.recBar.classList.remove("rec");
+      allRecordingUIReset();
+      revSetStatus("");
+      revSetStep(1);
+    });
+
+    document.querySelectorAll("input[name=chunkLen], input[name=revMode]").forEach((el) => {
+      el.addEventListener("change", () => {
+        if (revState.original) {
+          revBuildVariants();
+          if (revState.step === 2) revRenderChunks();
+          if (revState.step === 3) revRenderRecChunks();
+        }
+      });
+    });
+
+    revEl.info.textContent = "Всё локально: запись не уходит в сеть, файл работает без интернета.";
+    revCheckEnvironment();
+    revSetStep(1);
+
+    function revCheckEnvironment() {
+      const proto = location.protocol;
+      const isSecure = proto === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const noApi = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      if (noApi) {
+        const warn = document.createElement("div");
+        warn.className = "rev-warn";
+        warn.id = "revEnvWarn";
+        warn.innerHTML =
+          "Микрофон здесь недоступен: страница открыта как файл (file://) или браузер его не даёт.<br>" +
+          "Открой файл через локальный сервер — из папки с файлом выполни<br>" +
+          "<code>python -m http.server 8000</code><br>" +
+          "и зайди на <code>http://localhost:8000/nazovi-igra.html</code>. " +
+          "На телефоне — по адресу компьютера в той же Wi-Fi сети.<br>" +
+          "Либо жми «Демо без микрофона» — игра полностью работает и без записи.";
+        revEl.recHint.parentNode.insertBefore(warn, revEl.recHint);
+        revEl.info.textContent = "Без https/localhost микрофон выключен — доступен демо-режим.";
+        revEl.info.classList.add("bad");
+      } else if (!isSecure) {
+        const warn = document.createElement("div");
+        warn.className = "rev-warn";
+        warn.id = "revEnvWarn";
+        warn.textContent = "Для записи браузер требует https или localhost. Сейчас " + proto + " — используй демо-режим или открой через локальный сервер.";
+        revEl.recHint.parentNode.insertBefore(warn, revEl.recHint);
+      }
+    }
+
+    // отладочный доступ к состоянию (не влияет на игру)
+    window.__rev = { state: revState, el: revEl };
+
+
+    // горячие клавиши для крокодила
+    document.addEventListener("keydown", (e) => {
+      if (game2El.hidden) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      {
+        if (e.code === "Space") { e.preventDefault(); krokNext(); }
+        if (e.code === "ArrowRight") { e.preventDefault(); krokGuessBtn.click(); }
+        if (e.code === "ArrowLeft") { e.preventDefault(); krokSkipBtn.click(); }
+      }
+    });
+
+    // инициализация
+    krokRefreshPool();
+    krokResetTimer();
+    krokUpdateScores();
+    krokRenderCombo();
+  </script>
+</body>
+</html>

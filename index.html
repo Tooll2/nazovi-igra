@@ -671,6 +671,16 @@
                           таймер раунда, счёт "угадано / пропущено", горячие клавиши.
     3) "Обратная песня" - запись голоса с микрофона, переворот трека задом наперёд,
                           деление на кусочки 2/3/4 сек, повтор и сравнение по ритму.
+                          СУТЬ ИГРЫ: игрок A поёт -> трек переворачивается ->
+                          игрок B повторяет перевёрнутые кусочки по одному ->
+                          его кусочки склеиваются подряд в один трек ->
+                          эта склейка переворачивается ВТОРОЙ раз и должна
+                          зазвучать как исходная песня. Двойной переворот
+                          возвращает оригинал, поэтому A узнаёт свою мелодию.
+                          Это шаг 4: revGlueUserChunks() + кнопки
+                          revFinalBtn (перевёрнутая склейка), revUserBackwardBtn
+                          (склейка как есть) и revUserFullBtn. Не заменять шаг 4
+                          простым показом ответа - это ломает смысл игры.
                           Единственная часть, которой нужен МИКРОФОН, а он требует
                           защищённого контекста: https или localhost. На file://
                           браузер не показывает даже запрос разрешения. Внутри есть
@@ -745,7 +755,9 @@
      (Символ ^ в предыдущей строке означает стрелку.)
      Для тестов логика намеренно выставлена наружу: window.__rev = {state, el}.
      Готовые регресс-наборы (лежат в D:/hermes/hermes/cache/scratch/):
-       rev_test.js   - 55 проверок, третья игра
+       rev_test.js   - 55 проверок, третья игра (шаги, запись, сравнение)
+       glue_test.js  - 29 проверок склейки и второго переворота (главный инвариант:
+                       reverse(reverse(x)) == x и похожесть склейки на оригинал)
        krok_test.js  - 31 проверка, вторая игра
        env_test.js   - 5 проверок окружения (file:// против https)
 
@@ -770,6 +782,9 @@
     krokState, krok-функции - вся логика второй игры (пул, таймер, счёт).
     revState, rev-функции   - вся логика третьей игры: захват микрофона, реверс,
                             нарезка на кусочки, сравнение, шаги с 1 по 4.
+                            userChunks - записанные повторы по кусочкам,
+                            userGlued  - их склейка подряд,
+                            userReversed - склейка после второго переворота.
     function showGame(which) - единственное место переключения игр.
                             Заголовки берутся из GAME_TITLES.
     window.__rev          - отладочный доступ к состоянию третьей игры.
@@ -816,6 +831,9 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-11  Исправлен шаг 4 третьей игры: записанные кусочки склеиваются в один
+                трек и переворачиваются второй раз, чтобы звучать как оригинал.
+                Раньше шаг 4 просто показывал текст - это ломало смысл игры.
     2026-12-11  В файле две игры, публикация на GitHub Pages (Tooll2/nazovi-igra).
                 Добавлена третья игра "Обратная песня": запись микрофона, реверс,
                 нарезка на кусочки, сравнение по огибающей. Проверено jsdom:
@@ -1021,7 +1039,7 @@
           <div class="rev-btns">
             <button class="primary" id="revPlayOrigBtn" type="button">Слушать оригинал задом наперёд</button>
             <button id="revCompareBtn" type="button">Сравнить с оригиналом</button>
-            <button id="revToAnswerBtn" type="button">Показать ответ</button>
+            <button id="revToAnswerBtn" type="button">Склеить мои кусочки и перевернуть</button>
           </div>
           <div class="rev-rec-progress"><div class="rev-rec-bar" id="revChunkBar"></div></div>
           <div class="rev-hint" id="revCompareResult"></div>
@@ -1029,11 +1047,21 @@
 
         <!-- Шаг 4: ответ -->
         <div class="rev-pane" data-pane="4" hidden>
+          <div class="rev-hint">
+            Твои кусочки склеены в один трек и перевёрнуты второй раз.
+            Теперь он должен звучать как обычная песня — угадывай, что это было.
+          </div>
+          <div class="rev-chunks" id="revFinalChunks"></div>
           <div class="rev-answer" id="revAnswer"></div>
           <div class="rev-btns">
-            <button id="revBackwardFullBtn" type="button">Слушать перевёрнутую</button>
-            <button id="revForwardBtn" type="button">Слушать обычную</button>
-            <button class="primary" id="revRestartBtn" type="button">Новая песня</button>
+            <button class="primary" id="revFinalBtn" type="button">Слушать мою склейку (перевёрнутую обратно)</button>
+            <button id="revUserBackwardBtn" type="button">Слушать мою склейку задом наперёд</button>
+            <button id="revUserFullBtn" type="button">Слушать только кусочки подряд</button>
+          </div>
+          <div class="rev-btns">
+            <button id="revBackwardFullBtn" type="button">Оригинал задом наперёд</button>
+            <button id="revForwardBtn" type="button">Оригинал как был спет</button>
+            <button id="revRestartBtn" type="button">Новая песня</button>
           </div>
         </div>
       </div>
@@ -3148,6 +3176,10 @@
       compareResult: document.getElementById("revCompareResult"),
       chunkBar: document.getElementById("revChunkBar"),
       answer: document.getElementById("revAnswer"),
+      finalChunks: document.getElementById("revFinalChunks"),
+      finalBtn: document.getElementById("revFinalBtn"),
+      userBackwardBtn: document.getElementById("revUserBackwardBtn"),
+      userFullBtn: document.getElementById("revUserFullBtn"),
       backwardFullBtn: document.getElementById("revBackwardFullBtn"),
       forwardBtn: document.getElementById("revForwardBtn"),
       restartBtn: document.getElementById("revRestartBtn"),
@@ -3169,7 +3201,9 @@
       sampleRate: 44100,
       original: null,      // Float32Array
       variants: [],        // [{title, chunks:[{buf, start, len}]}]
-      userChunks: [],      // [Float32Array|null]
+      userChunks: [],      // [Float32Array|null] - что записал повторяющий, по кусочкам
+      userGlued: null,     // склейка кусочков подряд (в том порядке, в каком их повторяли)
+      userReversed: null,  // склейка, перевёрнутая ВТОРОЙ раз - это и есть ответ
       playing: null,
       step: 1,
       recordSlot: -1
@@ -3635,15 +3669,111 @@
         `<strong>Совпадение: ${avg}%</strong> — ${verdict}<br>${rows.join(" · ")}`;
     }
 
+    // ── склейка кусочков повторяющего и второй переворот ──
+    // Логика игры: человек спел -> мы перевернули -> он повторил перевёрнутые
+    // кусочки по отдельности. Склеиваем его кусочки подряд в один трек и
+    // переворачиваем ещё раз. Двойной переворот возвращает оригинал.
+    function revGlueUserChunks() {
+      const variant = revState.variants[0];
+      if (!variant) return false;
+      const parts = [];
+      variant.chunks.forEach((_, i) => {
+        const mine = revState.userChunks[i];
+        if (mine && mine.length) parts.push(mine);
+      });
+      if (!parts.length) {
+        revState.userGlued = null;
+        revState.userReversed = null;
+        return false;
+      }
+      revState.userGlued = revConcat(parts);
+      revState.userReversed = revReverseAll(revState.userGlued);
+      revState.userChunksCount = parts.length;
+      revState.userChunksTotal = variant.chunks.length;
+      return true;
+    }
+
     // ── шаг 4: ответ ──
     function revShowAnswer() {
+      const ok = revGlueUserChunks();
       const variant = revState.variants[0];
       const dur = revDuration(revState.original);
       const chunks = variant ? variant.chunks.length : Math.ceil(dur / revChunkLen());
+
+      revEl.finalChunks.innerHTML = "";
+
+      if (!ok) {
+        revEl.answer.innerHTML =
+          `<strong>Ты не записал ни одного кусочка.</strong><br>` +
+          `Вернись на шаг 3, повтори перевёрнутые кусочки — тогда их можно будет ` +
+          `склеить и перевернуть обратно.`;
+        revEl.finalBtn.disabled = true;
+        revEl.userBackwardBtn.disabled = true;
+        revEl.userFullBtn.disabled = true;
+        return;
+      }
+
+      revEl.finalBtn.disabled = false;
+      revEl.userBackwardBtn.disabled = false;
+      revEl.userFullBtn.disabled = false;
+
+      // карточки: послушать склейку целиком и каждый кусочек отдельно
+      const row = document.createElement("div");
+      row.className = "rev-chunks";
+
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "primary";
+      all.textContent = "▶ Склейка целиком (" + revFmt(revDuration(revState.userGlued)) + ")";
+      all.addEventListener("click", () => revPlaySamples(revState.userGlued, revSpeed()));
+      row.appendChild(all);
+
+      variant.chunks.forEach((_, i) => {
+        const mine = revState.userChunks[i];
+        if (!mine || !mine.length) return;
+        const cell = document.createElement("div");
+        cell.className = "rev-chunk";
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = String(i + 1);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "▶ " + revFmt(revDuration(mine));
+        b.addEventListener("click", () => revPlaySamples(mine, revSpeed()));
+        cell.appendChild(n);
+        cell.appendChild(b);
+        row.appendChild(cell);
+      });
+
+      revEl.finalChunks.appendChild(row);
+
+      const missing = variant.chunks.length - (revState.userChunksCount || 0);
+      const yourDur = revDuration(revState.userGlued);
+      const matchPct = revMatchToOriginal();
+
       revEl.answer.innerHTML =
-        `<strong>Песня была перевёрнута задом наперёд.</strong><br>` +
-        `Длина оригинала: ${revFmt(dur)} · кусочков: ${chunks} по ${revChunkLen()} с<br>` +
-        `Режим переворота: ${revMode() === "chunks" ? "кусочки в обратном порядке" : "весь трек наоборот"}`;
+        `<strong>Склейка сделана и перевёрнута второй раз.</strong><br>` +
+        `Твоих кусочков: ${revState.userChunksCount} из ${variant.chunks.length}` +
+        (missing > 0 ? ` (не записано: ${missing})` : "") + `<br>` +
+        `Длина твоей склейки: ${revFmt(yourDur)} · длина песни: ${revFmt(dur)}<br>` +
+        `Режим переворота: ${revMode() === "chunks" ? "кусочки в обратном порядке" : "весь трек наоборот"}<br>` +
+        (matchPct !== null
+          ? `Похожесть твоей склейки на спетую песню: <strong>${matchPct}%</strong>`
+          : "");
+    }
+
+    // насколько склейка повторяющего (после второго переворота) похожа на оригинал
+    function revMatchToOriginal() {
+      if (!revState.userReversed || !revState.original) return null;
+      let a = revState.userReversed;
+      let b = revState.original;
+      // выравниваем длины, чтобы сравнение вообще имело смысл
+      const n = Math.min(a.length, b.length);
+      if (n < 400) return null;
+      a = a.subarray(0, n);
+      b = b.subarray(0, n);
+      const score = revEnvelopeScore(a, b);
+      return Math.round(Math.max(0, Math.min(1, score)) * 100);
     }
 
     // ── шаги ──
@@ -3748,6 +3878,21 @@
 
     revEl.compareBtn.addEventListener("click", revCompare);
 
+    revEl.finalBtn.addEventListener("click", () => {
+      if (!revState.userReversed) return;
+      revPlaySamples(revState.userReversed, revSpeed());
+    });
+
+    revEl.userBackwardBtn.addEventListener("click", () => {
+      if (!revState.userGlued) return;
+      revPlaySamples(revState.userGlued, revSpeed());
+    });
+
+    revEl.userFullBtn.addEventListener("click", () => {
+      if (!revState.userGlued) return;
+      revPlaySamples(revState.userGlued, revSpeed());
+    });
+
     revEl.backwardFullBtn.addEventListener("click", () => {
       if (!revState.original) return;
       revPlaySamples(revReverseAll(revState.original), revSpeed());
@@ -3763,10 +3908,13 @@
       revState.original = null;
       revState.variants = [];
       revState.userChunks = [];
+      revState.userGlued = null;
+      revState.userReversed = null;
       revState.onStopSlot = null;
       revState.recordSlot = -1;
       revEl.chunks.innerHTML = "";
       revEl.recChunks.innerHTML = "";
+      if (revEl.finalChunks) revEl.finalChunks.innerHTML = "";
       revEl.compareResult.textContent = "";
       revEl.recTime.textContent = "0,0 с";
       revEl.recBar.style.width = "0%";

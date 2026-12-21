@@ -948,7 +948,10 @@
                           репозиторий не класть: страница публичная. Ключ
                           хранится только в localStorage браузера.
                           Сгенерированные тейки пишутся в script#generated-bank
-                          и в localStorage nazovi-generated-bank.
+                          и в localStorage nazovi-generated-bank. При следующем
+                          открытии страницы в том же браузере они снова в игре,
+                          если тейк не пропускали и не удаляли. Категория с
+                          такими тейками включается сама.
     2) "Крокодил"       - показать пантомимой словосочетание из 2..5 несвязанных
                           слов. 860 слов в 15 категориях + 67 готовых живых
                           словосочетаний. Категории включаются/выключаются,
@@ -1120,6 +1123,8 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Сгенерированные тейки переживают следующее открытие страницы:
+                банк и пропуски читаются снова, категория включается сама.
     2026-12-21  Назови N: кнопка пропуска помечает тейк на удаление; генерация
                 новых тейков через PlusVibe deepseek-v4.1-flash-1214, банк
                 сохраняется в странице и localStorage. Ключ API в репозиторий
@@ -1189,7 +1194,7 @@
       <div class="gen-row">
         <button class="primary" id="genBtn" type="button">Сгенерировать</button>
       </div>
-      <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки сохраняются в базе этой страницы.</div>
+      <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки остаются на этой странице для следующих игр, пока их не пропустят.</div>
     </div>
     <script type="application/json" id="generated-bank">{}</script>
 
@@ -2973,7 +2978,8 @@
       pending: "nazovi-pending-delete",
       deleted: "nazovi-deleted-takes",
       key: "nazovi-plusvibe-key",
-      onlyNew: "nazovi-gen-only-new"
+      onlyNew: "nazovi-gen-only-new",
+      toggles: "nazovi-cat-toggles"
     };
     const skipTakeBtn = document.getElementById("skipTakeBtn");
     const pendingBox = document.getElementById("pendingBox");
@@ -3027,11 +3033,48 @@
       const savedKey = localStorage.getItem(TAKE_STORE.key) || "";
       if (savedKey) genKeyInput.value = savedKey;
       genOnlyNew.checked = localStorage.getItem(TAKE_STORE.onlyNew) === "1";
+      const toggles = readStore(TAKE_STORE.toggles, null);
+      if (toggles) {
+        gamesToggle.checked = !!toggles.games;
+        cinemaToggle.checked = !!toggles.cinema;
+        animeToggle.checked = !!toggles.anime;
+        subcultureOnlyToggle.checked = !!toggles.subcultureOnly;
+      }
+      restoreGeneratedCategories();
     }
 
     function saveGeneratedBank() {
       writeStore(TAKE_STORE.bank, generatedBank);
       generatedBankEl.textContent = JSON.stringify(generatedBank);
+    }
+
+    function saveCategoryToggles() {
+      writeStore(TAKE_STORE.toggles, {
+        games: gamesToggle.checked,
+        cinema: cinemaToggle.checked,
+        anime: animeToggle.checked,
+        subcultureOnly: subcultureOnlyToggle.checked
+      });
+    }
+
+    function generatedTakeCount() {
+      return Object.keys(generatedBank).reduce((sum, title) => {
+        return sum + (generatedBank[title] || []).filter((text) => !isBlockedTake(title, text)).length;
+      }, 0);
+    }
+
+    function restoreGeneratedCategories() {
+      Object.keys(generatedBank).forEach((title) => {
+        const alive = (generatedBank[title] || []).some((text) => !isBlockedTake(title, text));
+        if (alive) enableCategoryForPlay(title);
+      });
+      saveCategoryToggles();
+    }
+
+    function refreshGeneratedStatus() {
+      const count = generatedTakeCount();
+      if (!count) return;
+      setGenStatus("На этой странице сохранено " + count + " новых тейков. Они будут в следующих играх, пока тейк не пропустят.", "ok");
     }
 
     function isBlockedTake(cat, text) {
@@ -3186,15 +3229,16 @@
       render(searchInput.value);
     });
 
-    gamesToggle.addEventListener("change", () => render(searchInput.value));
-    cinemaToggle.addEventListener("change", () => render(searchInput.value));
-    animeToggle.addEventListener("change", () => render(searchInput.value));
+    gamesToggle.addEventListener("change", () => { saveCategoryToggles(); render(searchInput.value); });
+    cinemaToggle.addEventListener("change", () => { saveCategoryToggles(); render(searchInput.value); });
+    animeToggle.addEventListener("change", () => { saveCategoryToggles(); render(searchInput.value); });
     subcultureOnlyToggle.addEventListener("change", () => {
       if (subcultureOnlyToggle.checked) {
         gamesToggle.checked = true;
         cinemaToggle.checked = true;
         animeToggle.checked = true;
       }
+      saveCategoryToggles();
       render(searchInput.value);
     });
 
@@ -3318,10 +3362,11 @@
         }
         saveGeneratedBank();
         enableCategoryForPlay(categoryTitle);
+        saveCategoryToggles();
         genOnlyNew.checked = true;
         localStorage.setItem(TAKE_STORE.onlyNew, "1");
         render(searchInput.value);
-        setGenStatus("Готово: добавлено " + added + " новых тейков в «" + categoryTitle + "». Можно играть по ним.", "ok");
+        setGenStatus("Готово: добавлено " + added + " новых тейков в «" + categoryTitle + "». Они сохранены на этой странице для следующих игр.", "ok");
       } catch (err) {
         if (added) {
           saveGeneratedBank();
@@ -3337,6 +3382,7 @@
     fillGenCategories();
     renderPending();
     render();
+    refreshGeneratedStatus();
 
     // ══════════════════ ИГРА 2: КРОКОДИЛ — БАЗА СЛОВ ══════════════════
     const KROK_WORDS = [

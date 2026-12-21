@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Назови N — база тейков</title>
   <!-- Живая версия: https://tooll2.github.io/nazovi-igra/ | Репозиторий: https://github.com/Tooll2/nazovi-igra | Памятка агенту и карта кода: блок script id="agent-memo". -->
   <style>
@@ -18,6 +18,7 @@
       --accent-soft: rgba(99, 102, 241, 0.14);
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -25,6 +26,8 @@
       color: var(--text);
       line-height: 1.45;
       padding: 16px 14px 48px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     .container {
       max-width: 720px;
@@ -328,19 +331,22 @@
       border-color: rgba(239, 68, 68, 0.4);
     }
     .krok-words {
-      font-size: 1.55rem;
+      font-size: 1.35rem;
       font-weight: 800;
-      line-height: 1.3;
+      line-height: 1.25;
       text-align: center;
-      padding: 18px 8px;
+      padding: 12px;
       border-radius: 12px;
       background: rgba(99, 102, 241, 0.07);
       border: 1px dashed rgba(99, 102, 241, 0.3);
       min-height: 96px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: center;
-      word-break: break-word;
+      gap: 8px;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
     .krok-words.placeholder {
       font-size: 0.98rem;
@@ -349,13 +355,40 @@
       border-style: dashed;
       background: transparent;
       border-color: var(--border);
+      align-items: center;
     }
     .krok-words .w {
-      display: inline-block;
-      padding: 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .krok-words .w-num {
+      flex-shrink: 0;
+      width: 1.4em;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .krok-words .w-text {
+      min-width: 0;
+      flex: 1;
+      text-align: center;
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: manual;
     }
     .krok-words .w.link {
       color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .krok-words .w.link .w-text {
       text-decoration: underline;
       text-decoration-style: dotted;
       text-underline-offset: 4px;
@@ -647,6 +680,182 @@
       padding: 9px 11px;
       margin: 8px 0;
     }
+
+    /* ── мобильная вёрстка ── */
+    @media (max-width: 720px) {
+      body {
+        padding:
+          max(10px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(28px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+      }
+      .container { max-width: 100%; }
+      header { margin-bottom: 12px; }
+      h1 { font-size: 1.2rem; line-height: 1.25; }
+      .subtitle { font-size: 0.82rem; }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .game-switch {
+        display: flex;
+        width: 100%;
+      }
+      .switch-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+        line-height: 1.15;
+        white-space: normal;
+      }
+      button, .player-btn, .chip, .cat-header {
+        min-height: 44px;
+      }
+      button { padding: 12px 12px; }
+      .search {
+        font-size: 16px;
+        min-height: 44px;
+      }
+      .random-box, .krok-box, .rev-box, .krok-settings, .rev-settings {
+        padding: 12px;
+      }
+      .random-text {
+        font-size: 1.05rem;
+        min-height: 0;
+      }
+      .scoreboard { gap: 8px; }
+      .player-btn { padding: 12px 10px; }
+      .player-actions button { min-height: 40px; }
+      .toggle-box {
+        align-items: flex-start;
+        padding: 12px;
+      }
+      .toggle-box span { font-size: 0.88rem; }
+      .toolbar { flex-wrap: wrap; }
+      .toolbar button { min-width: calc(50% - 4px); }
+      .cat-header {
+        align-items: flex-start;
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      .cat-header span:first-child {
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+      .cat-list { padding: 0 12px 12px 28px; }
+      .cat-list li { font-size: 0.92rem; }
+
+      .krok-header {
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .krok-cats {
+        min-width: 0;
+        flex: 1;
+        line-height: 1.3;
+        padding-top: 6px;
+      }
+      .krok-timer {
+        flex-shrink: 0;
+        font-size: 1.35rem;
+        min-width: 64px;
+      }
+      .krok-words {
+        font-size: clamp(1.2rem, 6.2vw, 1.55rem);
+        padding: 10px;
+        gap: 8px;
+      }
+      .krok-words .w {
+        padding: 12px 10px;
+        min-height: 52px;
+      }
+      .krok-words.placeholder {
+        font-size: 0.95rem;
+        padding: 18px 12px;
+      }
+      .krok-meta {
+        font-size: 0.8rem;
+        line-height: 1.35;
+        padding: 0 4px;
+      }
+      .krok-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .krok-row #krokGuessBtn,
+      .krok-row #krokSkipBtn {
+        min-height: 52px;
+        font-size: 1rem;
+      }
+      .krok-row #krokTimerBtn {
+        grid-column: 1 / -1;
+        min-height: 48px;
+      }
+      .krok-setting-title {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .krok-tools {
+        display: flex;
+        gap: 6px;
+      }
+      .krok-tools button {
+        margin-left: 0;
+        min-height: 36px;
+      }
+      .chip {
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.84rem;
+      }
+      .chip span {
+        overflow-wrap: break-word;
+      }
+
+      .rev-head { align-items: flex-start; }
+      .rev-steps {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .rev-step-dot {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        line-height: 1.2;
+        padding: 8px 6px;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rev-big { font-size: 1.8rem; }
+      .rev-btns { flex-direction: column; }
+      .rev-btns button,
+      .rev-btns button.primary {
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 48px;
+      }
+      .rev-chunk {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .rev-chunk button {
+        flex: 1;
+        min-height: 44px;
+      }
+      .rev-answer { font-size: 0.92rem; padding: 14px 10px; }
+    }
+
+    @media (max-width: 380px) {
+      .switch-btn { font-size: 0.72rem; padding: 8px 4px; }
+      .krok-words { font-size: 1.15rem; }
+      .scoreboard { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -696,6 +905,11 @@
   КАК ОБНОВИТЬ ОПУБЛИКОВАННУЮ ВЕРСИЮ
   Правь этот файл (он мастер), потом копируй в клон репозитория и пушь.
   НЕ редактируй index.html в репозитории напрямую, иначе версии разъедутся.
+  ПРАВИЛО ВЛАДЕЛЬЦА: каждое изменение сразу выкатывай на GitHub Pages.
+  Не оставляй правки только на рабочем столе. Владелец проверяет на живой
+  странице https://tooll2.github.io/nazovi-igra/ , а не в локальном файле.
+  После пуша дождись пересборки Pages и убедись, что на живой странице
+  уже есть новая правка.
 
   ВАРИАНТ А, клон уже есть (обычный путь):
       cd D:/hermes/hermes/cache/scratch/pages-deploy
@@ -831,6 +1045,11 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Правило: все изменения сразу выкатывать на GitHub Pages,
+                владелец тестирует на живой странице.
+    2026-12-21  Мобильная вёрстка: слова крокодила идут столбиком, каждое на своей
+                строке и не рвутся посередине; шапка, кнопки и третья игра
+                подогнаны под узкий экран телефона.
     2026-12-11  Исправлен шаг 4 третьей игры: записанные кусочки склеиваются в один
                 трек и переворачиваются второй раз, чтобы звучать как оригинал.
                 Раньше шаг 4 просто показывал текст - это ломало смысл игры.
@@ -2976,7 +3195,7 @@
       }
       krokWordsEl.classList.remove("placeholder");
       krokWordsEl.innerHTML = cur.words
-        .map((w) => `<span class="w${w === cur.linked ? " link" : ""}">${w}</span>`)
+        .map((w, i) => `<span class="w${w === cur.linked ? " link" : ""}"><span class="w-num">${i + 1}</span><span class="w-text">${w}</span></span>`)
         .join("");
       krokCatLabelEl.textContent = "Категория: " + cur.cat;
       krokMetaEl.textContent = `${cur.words.length} ${krokDeclWords(cur.words.length)} · ${cur.linked ? "со словосочетанием" : "отдельные слова, не связаны между собой"}`;

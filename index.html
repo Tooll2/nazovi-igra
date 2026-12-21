@@ -947,11 +947,13 @@
                           модель deepseek-v4.1-flash-1214. Ключ API в файл и в
                           репозиторий не класть: страница публичная. Ключ
                           хранится только в localStorage браузера.
-                          Сгенерированные тейки пишутся в script#generated-bank
-                          и в localStorage nazovi-generated-bank. При следующем
-                          открытии страницы в том же браузере они снова в игре,
-                          если тейк не пропускали и не удаляли. Категория с
-                          такими тейками включается сама.
+                          Сгенерированные тейки хранятся в общей базе страницы,
+                          а не только в браузере. Живая база:
+                          https://wolvix-ai-pro.ru/api/nazovi_takes.php
+                          Снимок рядом со страницей: takes-bank.json
+                          Пропущенные и удалённые тейки тоже пишутся туда.
+                          localStorage остаётся запасной копией. Категория с
+                          новыми тейками включается сама.
     2) "Крокодил"       - показать пантомимой словосочетание из 2..5 несвязанных
                           слов. 860 слов в 15 категориях + 67 готовых живых
                           словосочетаний. Категории включаются/выключаются,
@@ -1115,14 +1117,17 @@
       поэтому все проигрывания запускаются из обработчиков клика. Сохраняй это.
 
   ЧЕГО НЕ ДЕЛАТЬ
-    - Не заливать в репозиторий бэкапы .bak, тесты и скретч-файлы: в репо должен
-      лежать только index.html.
+    - Не заливать в репозиторий бэкапы .bak, тесты и скретч-файлы. В репо лежат
+      index.html и снимок базы takes-bank.json.
     - Не менять видимость репозитория на private: у бесплатного аккаунта GitHub
       Pages перестанет отдавать страницу.
     - Не пытаться обойти ограничение микрофона на file:// правками JS - это
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Общая база тейков: страница читает и пишет
+                wolvix-ai-pro.ru/api/nazovi_takes.php, снимок лежит в
+                takes-bank.json. Тейки больше не зависят от одного браузера.
     2026-12-21  Сгенерированные тейки переживают следующее открытие страницы:
                 банк и пропуски читаются снова, категория включается сама.
     2026-12-21  Назови N: кнопка пропуска помечает тейк на удаление; генерация
@@ -1194,9 +1199,10 @@
       <div class="gen-row">
         <button class="primary" id="genBtn" type="button">Сгенерировать</button>
       </div>
-      <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки остаются на этой странице для следующих игр, пока их не пропустят.</div>
+      <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки сохраняются в базе страницы и остаются для следующих игр, пока их не пропустят.</div>
     </div>
     <script type="application/json" id="generated-bank">{}</script>
+    <script type="application/json" id="takes-db-state">{"pending":[],"deleted":[]}</script>
 
     <div class="scoreboard">
       <div class="player-card">
@@ -2992,6 +2998,9 @@
     const genBtn = document.getElementById("genBtn");
     const genStatusEl = document.getElementById("genStatus");
     const generatedBankEl = document.getElementById("generated-bank");
+    const takesDbStateEl = document.getElementById("takes-db-state");
+    const TAKES_API = "https://wolvix-ai-pro.ru/api/nazovi_takes.php";
+    const TAKES_SNAPSHOT = "takes-bank.json";
 
     let currentTake = null;
     let generatedBank = {};
@@ -3043,9 +3052,103 @@
       restoreGeneratedCategories();
     }
 
+    function currentTakeState() {
+      return {
+        bank: generatedBank,
+        pending: pendingDeletes,
+        deleted: deletedTakes,
+        updatedAt: Date.now()
+      };
+    }
+
     function saveGeneratedBank() {
       writeStore(TAKE_STORE.bank, generatedBank);
+      writeStore(TAKE_STORE.pending, pendingDeletes);
+      writeStore(TAKE_STORE.deleted, deletedTakes);
       generatedBankEl.textContent = JSON.stringify(generatedBank);
+      takesDbStateEl.textContent = JSON.stringify({ pending: pendingDeletes, deleted: deletedTakes });
+      return saveRemoteTakeState();
+    }
+
+    function mergeTakeState(remote) {
+      if (!remote || typeof remote !== "object") return false;
+      let changed = false;
+      const remoteBank = remote.bank && typeof remote.bank === "object" ? remote.bank : {};
+      Object.keys(remoteBank).forEach((title) => {
+        const incoming = Array.isArray(remoteBank[title]) ? remoteBank[title] : [];
+        const merged = new Set([...(generatedBank[title] || []), ...incoming]);
+        if (merged.size !== (generatedBank[title] || []).length) changed = true;
+        generatedBank[title] = [...merged];
+      });
+      (Array.isArray(remote.pending) ? remote.pending : []).forEach((id) => {
+        if (typeof id === "string" && !pendingDeletes.includes(id)) {
+          pendingDeletes.push(id);
+          changed = true;
+        }
+      });
+      (Array.isArray(remote.deleted) ? remote.deleted : []).forEach((id) => {
+        if (typeof id === "string" && !deletedTakes.includes(id)) {
+          deletedTakes.push(id);
+          changed = true;
+        }
+      });
+      Object.keys(generatedBank).forEach((title) => {
+        generatedBank[title] = (generatedBank[title] || []).filter((text) => !deletedTakes.includes(takeId(title, text)));
+      });
+      return changed;
+    }
+
+    async function fetchTakeState(url) {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("bank http " + response.status);
+      return response.json();
+    }
+
+    async function saveRemoteTakeState() {
+      try {
+        const response = await fetch(TAKES_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(currentTakeState())
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data || data.ok === false) throw new Error("save failed");
+        return true;
+      } catch (e) {
+        setGenStatus("Тейки есть на этом устройстве, но база страницы сейчас не записалась. Обнови страницу позже.", "bad");
+        return false;
+      }
+    }
+
+    async function loadRemoteTakeState() {
+      let loaded = false;
+      try {
+        mergeTakeState(await fetchTakeState(TAKES_API));
+        loaded = true;
+      } catch (e) {
+        try {
+          mergeTakeState(await fetchTakeState(TAKES_SNAPSHOT));
+          loaded = true;
+        } catch (err) {}
+      }
+      try {
+        const pageState = JSON.parse(takesDbStateEl.textContent || "{}");
+        mergeTakeState({ bank: {}, pending: pageState.pending, deleted: pageState.deleted });
+      } catch (e) {}
+      saveGeneratedBankLocalOnly();
+      restoreGeneratedCategories();
+      renderPending();
+      render(searchInput.value);
+      refreshGeneratedStatus();
+      if (loaded) saveRemoteTakeState();
+    }
+
+    function saveGeneratedBankLocalOnly() {
+      writeStore(TAKE_STORE.bank, generatedBank);
+      writeStore(TAKE_STORE.pending, pendingDeletes);
+      writeStore(TAKE_STORE.deleted, deletedTakes);
+      generatedBankEl.textContent = JSON.stringify(generatedBank);
+      takesDbStateEl.textContent = JSON.stringify({ pending: pendingDeletes, deleted: deletedTakes });
     }
 
     function saveCategoryToggles() {
@@ -3074,7 +3177,7 @@
     function refreshGeneratedStatus() {
       const count = generatedTakeCount();
       if (!count) return;
-      setGenStatus("На этой странице сохранено " + count + " новых тейков. Они будут в следующих играх, пока тейк не пропустят.", "ok");
+      setGenStatus("В базе страницы сохранено " + count + " новых тейков. Они будут в следующих играх, пока тейк не пропустят.", "ok");
     }
 
     function isBlockedTake(cat, text) {
@@ -3198,7 +3301,7 @@
       if (!currentTake) return;
       const id = takeId(currentTake.cat, currentTake.text);
       if (!pendingDeletes.includes(id)) pendingDeletes.push(id);
-      writeStore(TAKE_STORE.pending, pendingDeletes);
+      saveGeneratedBank();
       renderPending();
       render(searchInput.value);
       drawRandomTake();
@@ -3206,7 +3309,7 @@
 
     document.getElementById("restorePendingBtn").addEventListener("click", () => {
       pendingDeletes = [];
-      writeStore(TAKE_STORE.pending, pendingDeletes);
+      saveGeneratedBank();
       renderPending();
       render(searchInput.value);
     });
@@ -3222,8 +3325,6 @@
         }
       });
       pendingDeletes = [];
-      writeStore(TAKE_STORE.deleted, deletedTakes);
-      writeStore(TAKE_STORE.pending, pendingDeletes);
       saveGeneratedBank();
       renderPending();
       render(searchInput.value);
@@ -3366,7 +3467,7 @@
         genOnlyNew.checked = true;
         localStorage.setItem(TAKE_STORE.onlyNew, "1");
         render(searchInput.value);
-        setGenStatus("Готово: добавлено " + added + " новых тейков в «" + categoryTitle + "». Они сохранены на этой странице для следующих игр.", "ok");
+        setGenStatus("Готово: добавлено " + added + " новых тейков в «" + categoryTitle + "». Они записаны в базу страницы.", "ok");
       } catch (err) {
         if (added) {
           saveGeneratedBank();
@@ -3383,6 +3484,7 @@
     renderPending();
     render();
     refreshGeneratedStatus();
+    loadRemoteTakeState();
 
     // ══════════════════ ИГРА 2: КРОКОДИЛ — БАЗА СЛОВ ══════════════════
     const KROK_WORDS = [

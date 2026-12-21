@@ -87,6 +87,66 @@
       margin-bottom: 14px;
       min-height: 2.6em;
     }
+    .random-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .random-actions .primary { flex: 1; }
+    .random-actions #skipTakeBtn {
+      flex: 0 0 auto;
+      min-width: 132px;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .pending-box, .gen-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .pending-box { display: none; }
+    .pending-box.show { display: block; }
+    .pending-title, .gen-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pending-list {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      color: #fca5a5;
+      font-size: 0.88rem;
+    }
+    .pending-actions, .gen-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pending-actions button, .gen-row button { flex: 1; }
+    .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .gen-status {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 1.2em;
+    }
+    .gen-status.bad { color: #fca5a5; }
+    .gen-status.ok { color: #6ee7b7; }
+    .cat-list li.generated { color: #c7d2fe; }
     .scoreboard {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -727,6 +787,12 @@
         font-size: 1.05rem;
         min-height: 0;
       }
+      .random-actions { flex-direction: column; }
+      .random-actions #skipTakeBtn { width: 100%; min-height: 48px; }
+      .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"] {
+        font-size: 16px;
+        min-height: 44px;
+      }
       .scoreboard { gap: 8px; }
       .player-btn { padding: 12px 10px; }
       .player-actions button { min-height: 40px; }
@@ -874,6 +940,15 @@
     1) "Назови N"       - база тейков: 20 базовых категорий + 3 субкультурные,
                           800+ вопросов, случайный вопрос + режим (по очереди или
                           ставка), счёт на двоих, поиск, раскрыть/свернуть.
+                          У показанного тейка есть кнопка "Пропустить": тейк
+                          помечается на удаление и больше не выпадает, пока его
+                          не вернут или не удалят помеченные.
+                          Блок "Новые тейки" генерирует пачку через PlusVibe,
+                          модель deepseek-v4.1-flash-1214. Ключ API в файл и в
+                          репозиторий не класть: страница публичная. Ключ
+                          хранится только в localStorage браузера.
+                          Сгенерированные тейки пишутся в script#generated-bank
+                          и в localStorage nazovi-generated-bank.
     2) "Крокодил"       - показать пантомимой словосочетание из 2..5 несвязанных
                           слов. 860 слов в 15 категориях + 67 готовых живых
                           словосочетаний. Категории включаются/выключаются,
@@ -1045,6 +1120,10 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Назови N: кнопка пропуска помечает тейк на удаление; генерация
+                новых тейков через PlusVibe deepseek-v4.1-flash-1214, банк
+                сохраняется в странице и localStorage. Ключ API в репозиторий
+                не кладётся.
     2026-12-21  Правило: все изменения сразу выкатывать на GitHub Pages,
                 владелец тестирует на живой странице.
     2026-12-21  Мобильная вёрстка: слова крокодила идут столбиком, каждое на своей
@@ -1083,8 +1162,36 @@
         <div class="mode-pill" id="randomMode">Режим: —</div>
       </div>
       <div class="random-text" id="randomText">Нажми кнопку ниже, чтобы вытянуть случайный тейк и режим игры.</div>
-      <button class="primary" id="randomBtn">Случайный тейк</button>
+      <div class="random-actions">
+        <button class="primary" id="randomBtn" type="button">Случайный тейк</button>
+        <button id="skipTakeBtn" type="button" hidden>Пропустить</button>
+      </div>
     </div>
+
+    <div class="pending-box" id="pendingBox">
+      <div class="pending-title">Помечены на удаление: <span id="pendingCount">0</span></div>
+      <ul class="pending-list" id="pendingList"></ul>
+      <div class="pending-actions">
+        <button id="restorePendingBtn" type="button">Вернуть</button>
+        <button id="deletePendingBtn" type="button">Удалить помеченные</button>
+      </div>
+    </div>
+
+    <div class="gen-box">
+      <div class="gen-title">Новые тейки</div>
+      <select id="genCatSelect" aria-label="Категория для генерации"></select>
+      <input id="genCount" type="number" min="1" max="200" value="20" aria-label="Сколько тейков сгенерировать" />
+      <input id="genKeyInput" type="password" autocomplete="off" placeholder="Ключ PlusVibe, сохраняется только в этом браузере" />
+      <label class="toggle-box" for="genOnlyNew" style="margin-bottom:8px;">
+        <input type="checkbox" id="genOnlyNew" />
+        <span>Играть только по новым сгенерированным тейкам</span>
+      </label>
+      <div class="gen-row">
+        <button class="primary" id="genBtn" type="button">Сгенерировать</button>
+      </div>
+      <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки сохраняются в базе этой страницы.</div>
+    </div>
+    <script type="application/json" id="generated-bank">{}</script>
 
     <div class="scoreboard">
       <div class="player-card">
@@ -2861,12 +2968,114 @@
     document.getElementById("p2SubBtn").addEventListener("click", () => { scores.p2 = Math.max(0, scores.p2 - 1); updateScores(); });
     document.getElementById("p2ResetBtn").addEventListener("click", () => { scores.p2 = 0; updateScores(); });
 
+    const TAKE_STORE = {
+      bank: "nazovi-generated-bank",
+      pending: "nazovi-pending-delete",
+      deleted: "nazovi-deleted-takes",
+      key: "nazovi-plusvibe-key",
+      onlyNew: "nazovi-gen-only-new"
+    };
+    const skipTakeBtn = document.getElementById("skipTakeBtn");
+    const pendingBox = document.getElementById("pendingBox");
+    const pendingCountEl = document.getElementById("pendingCount");
+    const pendingListEl = document.getElementById("pendingList");
+    const genCatSelect = document.getElementById("genCatSelect");
+    const genCountInput = document.getElementById("genCount");
+    const genKeyInput = document.getElementById("genKeyInput");
+    const genOnlyNew = document.getElementById("genOnlyNew");
+    const genBtn = document.getElementById("genBtn");
+    const genStatusEl = document.getElementById("genStatus");
+    const generatedBankEl = document.getElementById("generated-bank");
+
+    let currentTake = null;
+    let generatedBank = {};
+    let pendingDeletes = [];
+    let deletedTakes = [];
+
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStore(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function takeId(cat, text) {
+      return cat + "\n" + text;
+    }
+
+    function allBaseCategories() {
+      return [...DATA, GAMES_CATEGORY, CINEMA_CATEGORY, ANIME_CATEGORY];
+    }
+
+    function loadTakeState() {
+      let pageBank = {};
+      try { pageBank = JSON.parse(generatedBankEl.textContent || "{}") || {}; } catch (e) { pageBank = {}; }
+      const storedBank = readStore(TAKE_STORE.bank, {});
+      generatedBank = { ...pageBank };
+      Object.keys(storedBank || {}).forEach((title) => {
+        const merged = new Set([...(generatedBank[title] || []), ...(storedBank[title] || [])]);
+        generatedBank[title] = [...merged];
+      });
+      pendingDeletes = readStore(TAKE_STORE.pending, []);
+      deletedTakes = readStore(TAKE_STORE.deleted, []);
+      const savedKey = localStorage.getItem(TAKE_STORE.key) || "";
+      if (savedKey) genKeyInput.value = savedKey;
+      genOnlyNew.checked = localStorage.getItem(TAKE_STORE.onlyNew) === "1";
+    }
+
+    function saveGeneratedBank() {
+      writeStore(TAKE_STORE.bank, generatedBank);
+      generatedBankEl.textContent = JSON.stringify(generatedBank);
+    }
+
+    function isBlockedTake(cat, text) {
+      const id = takeId(cat, text);
+      return pendingDeletes.includes(id) || deletedTakes.includes(id);
+    }
+
+    function categoryItems(cat) {
+      const generated = generatedBank[cat.title] || [];
+      const source = genOnlyNew.checked ? generated : [...cat.items, ...generated];
+      return source.filter((text) => !isBlockedTake(cat.title, text));
+    }
+
     function getActiveData() {
       const list = subcultureOnlyToggle.checked ? [] : [...DATA];
       if (gamesToggle.checked) list.push(GAMES_CATEGORY);
       if (cinemaToggle.checked) list.push(CINEMA_CATEGORY);
       if (animeToggle.checked) list.push(ANIME_CATEGORY);
-      return list;
+      return list.map((cat) => ({ title: cat.title, items: categoryItems(cat), generated: new Set(generatedBank[cat.title] || []) }));
+    }
+
+    function renderPending() {
+      pendingCountEl.textContent = String(pendingDeletes.length);
+      pendingBox.classList.toggle("show", pendingDeletes.length > 0);
+      pendingListEl.innerHTML = pendingDeletes.map((id) => {
+        const text = id.split("\n").slice(1).join("\n");
+        return `<li>${text.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]))}</li>`;
+      }).join("");
+    }
+
+    function setGenStatus(text, kind) {
+      genStatusEl.textContent = text;
+      genStatusEl.className = "gen-status" + (kind ? " " + kind : "");
+    }
+
+    function fillGenCategories() {
+      genCatSelect.innerHTML = allBaseCategories().map((cat) => `<option value="${cat.title.replace(/"/g, "&quot;")}">${cat.title}</option>`).join("");
+    }
+
+    function enableCategoryForPlay(title) {
+      if (title === GAMES_CATEGORY.title) gamesToggle.checked = true;
+      else if (title === CINEMA_CATEGORY.title) cinemaToggle.checked = true;
+      else if (title === ANIME_CATEGORY.title) animeToggle.checked = true;
+      else subcultureOnlyToggle.checked = false;
     }
 
     function render(filter = "") {
@@ -2902,6 +3111,7 @@
         filteredItems.forEach((text) => {
           const li = document.createElement("li");
           li.textContent = text;
+          if (cat.generated && cat.generated.has(text)) li.classList.add("generated");
           list.appendChild(li);
         });
 
@@ -2914,23 +3124,66 @@
       statsEl.textContent = `${visibleCats} категорий · ${visibleItems} вопросов`;
     }
 
-    document.getElementById("randomBtn").addEventListener("click", () => {
+    function drawRandomTake() {
       const pool = getActiveData().flatMap((cat) =>
         cat.items.map((text) => ({ cat: cat.title, text }))
       );
       if (pool.length === 0) {
+        currentTake = null;
+        skipTakeBtn.hidden = true;
         randomCatEl.textContent = "Нет активных категорий";
         randomModeEl.textContent = "Режим: —";
         randomModeEl.className = "mode-pill";
-        randomTextEl.textContent = "Включи хотя бы одну категорию галочкой ниже.";
+        randomTextEl.textContent = genOnlyNew.checked
+          ? "Новых тейков пока нет. Сгенерируй их ниже или выключи режим «только новые»."
+          : "Включи хотя бы одну категорию галочкой ниже.";
         return;
       }
       const pick = pool[Math.floor(Math.random() * pool.length)];
       const isBid = Math.random() < 0.5;
+      currentTake = pick;
+      skipTakeBtn.hidden = false;
       randomCatEl.textContent = pick.cat;
       randomModeEl.textContent = isBid ? "Режим: Ставка (кто больше)" : "Режим: По очереди";
       randomModeEl.className = isBid ? "mode-pill bid" : "mode-pill";
       randomTextEl.textContent = pick.text;
+    }
+
+    document.getElementById("randomBtn").addEventListener("click", drawRandomTake);
+
+    skipTakeBtn.addEventListener("click", () => {
+      if (!currentTake) return;
+      const id = takeId(currentTake.cat, currentTake.text);
+      if (!pendingDeletes.includes(id)) pendingDeletes.push(id);
+      writeStore(TAKE_STORE.pending, pendingDeletes);
+      renderPending();
+      render(searchInput.value);
+      drawRandomTake();
+    });
+
+    document.getElementById("restorePendingBtn").addEventListener("click", () => {
+      pendingDeletes = [];
+      writeStore(TAKE_STORE.pending, pendingDeletes);
+      renderPending();
+      render(searchInput.value);
+    });
+
+    document.getElementById("deletePendingBtn").addEventListener("click", () => {
+      pendingDeletes.forEach((id) => {
+        if (!deletedTakes.includes(id)) deletedTakes.push(id);
+        const splitAt = id.indexOf("\n");
+        const cat = id.slice(0, splitAt);
+        const text = id.slice(splitAt + 1);
+        if (generatedBank[cat]) {
+          generatedBank[cat] = generatedBank[cat].filter((item) => item !== text);
+        }
+      });
+      pendingDeletes = [];
+      writeStore(TAKE_STORE.deleted, deletedTakes);
+      writeStore(TAKE_STORE.pending, pendingDeletes);
+      saveGeneratedBank();
+      renderPending();
+      render(searchInput.value);
     });
 
     gamesToggle.addEventListener("change", () => render(searchInput.value));
@@ -2955,6 +3208,134 @@
 
     searchInput.addEventListener("input", (e) => render(e.target.value));
 
+    function parseGeneratedTakes(raw) {
+      const text = String(raw || "").trim();
+      const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const body = fence ? fence[1].trim() : text;
+      let parsed = null;
+      try { parsed = JSON.parse(body); } catch (e) {
+        const start = body.indexOf("{");
+        const end = body.lastIndexOf("}");
+        if (start >= 0 && end > start) {
+          try { parsed = JSON.parse(body.slice(start, end + 1)); } catch (err) { parsed = null; }
+        }
+      }
+      const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.takes) ? parsed.takes : []);
+      return list.map((item) => String(item || "").trim()).filter(Boolean);
+    }
+
+    function buildTakePrompt(categoryTitle, count, existing) {
+      const sample = existing.slice(0, 8).map((item) => "- " + item).join("\n");
+      const avoid = existing.slice(-40).map((item) => "- " + item).join("\n");
+      return [
+        "Ты пишешь тейки для русской игры «Назови N».",
+        "Категория: " + categoryTitle + ".",
+        "Сгенерируй ровно " + count + " новых тейков.",
+        "Каждый тейк — одна короткая фраза на русском, начинается с «Назови».",
+        "Тейк должен просить назвать несколько пунктов, как в примерах.",
+        "Не повторяй уже существующие тейки и не повторяйся внутри ответа.",
+        "Верни только JSON вида {\"takes\":[\"Назови ...\"]} без пояснений.",
+        "Примеры стиля:",
+        sample || "- Назови виды сыра.",
+        "Уже есть, их нельзя повторять:",
+        avoid || "- нет"
+      ].join("\n");
+    }
+
+    async function requestTakeBatch(apiKey, categoryTitle, count, existing) {
+      const response = await fetch("https://plusvibeapi.ru/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "deepseek-v4.1-flash-1214",
+          stream: false,
+          temperature: 0.8,
+          reasoning_effort: "none",
+          messages: [
+            { role: "system", content: "Отвечай только валидным JSON без markdown." },
+            { role: "user", content: buildTakePrompt(categoryTitle, count, existing) }
+          ]
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const msg = (data && (data.error && data.error.message || data.message || data.msg)) || ("Ошибка PlusVibe: " + response.status);
+        throw new Error(msg);
+      }
+      const content = data && data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : "";
+      return parseGeneratedTakes(content);
+    }
+
+    genKeyInput.addEventListener("change", () => {
+      localStorage.setItem(TAKE_STORE.key, genKeyInput.value.trim());
+    });
+
+    genOnlyNew.addEventListener("change", () => {
+      localStorage.setItem(TAKE_STORE.onlyNew, genOnlyNew.checked ? "1" : "0");
+      render(searchInput.value);
+    });
+
+    genBtn.addEventListener("click", async () => {
+      const apiKey = genKeyInput.value.trim();
+      const categoryTitle = genCatSelect.value;
+      const total = Math.max(1, Math.min(200, parseInt(genCountInput.value, 10) || 0));
+      if (!apiKey) {
+        setGenStatus("Вставь ключ PlusVibe. Он останется только в этом браузере и не попадёт в опубликованную страницу.", "bad");
+        return;
+      }
+      localStorage.setItem(TAKE_STORE.key, apiKey);
+      const base = allBaseCategories().find((cat) => cat.title === categoryTitle);
+      if (!base) {
+        setGenStatus("Категория не найдена.", "bad");
+        return;
+      }
+      genBtn.disabled = true;
+      const known = new Set([...(base.items || []), ...(generatedBank[categoryTitle] || [])].map((item) => item.toLowerCase()));
+      let added = 0;
+      try {
+        while (added < total) {
+          const need = Math.min(20, total - added);
+          setGenStatus("Генерирую " + (added + 1) + "–" + (added + need) + " из " + total + "…");
+          const batch = await requestTakeBatch(apiKey, categoryTitle, need, [...known]);
+          let fresh = 0;
+          batch.forEach((item) => {
+            const text = item.replace(/\s+/g, " ").trim();
+            if (!/^назови\s/i.test(text)) return;
+            const key = text.toLowerCase();
+            if (known.has(key)) return;
+            known.add(key);
+            if (!generatedBank[categoryTitle]) generatedBank[categoryTitle] = [];
+            generatedBank[categoryTitle].push(text);
+            added++;
+            fresh++;
+          });
+          if (!fresh) throw new Error("Модель не вернула новые тейки. Попробуй ещё раз.");
+        }
+        saveGeneratedBank();
+        enableCategoryForPlay(categoryTitle);
+        genOnlyNew.checked = true;
+        localStorage.setItem(TAKE_STORE.onlyNew, "1");
+        render(searchInput.value);
+        setGenStatus("Готово: добавлено " + added + " новых тейков в «" + categoryTitle + "». Можно играть по ним.", "ok");
+      } catch (err) {
+        if (added) {
+          saveGeneratedBank();
+          render(searchInput.value);
+        }
+        setGenStatus((err && err.message ? err.message : "Не удалось сгенерировать тейки.") + (added ? " Успело сохраниться: " + added + "." : ""), "bad");
+      } finally {
+        genBtn.disabled = false;
+      }
+    });
+
+    loadTakeState();
+    fillGenCategories();
+    renderPending();
     render();
 
     // ══════════════════ ИГРА 2: КРОКОДИЛ — БАЗА СЛОВ ══════════════════

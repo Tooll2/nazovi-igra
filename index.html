@@ -127,7 +127,7 @@
       flex-wrap: wrap;
     }
     .pending-actions button, .gen-row button { flex: 1; }
-    .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"] {
+    .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"], .gen-box textarea {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
@@ -137,6 +137,39 @@
       font-size: 0.95rem;
       margin-bottom: 8px;
     }
+    .gen-box textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+    .gen-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+    .gen-toggle .gen-title { margin-bottom: 0; }
+    .gen-toggle-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .gen-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 4px 0 6px;
+    }
+    .gen-body[hidden] { display: none; }
     .gen-status {
       margin-top: 8px;
       font-size: 0.84rem;
@@ -789,10 +822,11 @@
       }
       .random-actions { flex-direction: column; }
       .random-actions #skipTakeBtn { width: 100%; min-height: 48px; }
-      .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"] {
+      .gen-box select, .gen-box input[type="number"], .gen-box input[type="password"], .gen-box textarea {
         font-size: 16px;
         min-height: 44px;
       }
+      .gen-box textarea { min-height: 140px; }
       .scoreboard { gap: 8px; }
       .player-btn { padding: 12px 10px; }
       .player-actions button { min-height: 40px; }
@@ -954,6 +988,10 @@
                           Пропущенные и удалённые тейки тоже пишутся туда.
                           localStorage остаётся запасной копией. Категория с
                           новыми тейками включается сама.
+                          Блок "Новые тейки" сворачивается. Базовый промпт
+                          виден, его можно править, кнопка "Вернуть базовый
+                          промпт" возвращает исходный текст. Своё дополнение
+                          уходит вместе с базовым промптом.
     2) "Крокодил"       - показать пантомимой словосочетание из 2..5 несвязанных
                           слов. 860 слов в 15 категориях + 67 готовых живых
                           словосочетаний. Категории включаются/выключаются,
@@ -1125,6 +1163,9 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Блок новых тейков сворачивается. Базовый промпт виден и
+                редактируется, есть своё дополнение и кнопка вернуть базовый
+                промпт.
     2026-12-21  Общая база тейков: страница читает и пишет
                 wolvix-ai-pro.ru/api/nazovi_takes.php, снимок лежит в
                 takes-bank.json. Тейки больше не зависят от одного браузера.
@@ -1187,17 +1228,29 @@
       </div>
     </div>
 
-    <div class="gen-box">
-      <div class="gen-title">Новые тейки</div>
-      <select id="genCatSelect" aria-label="Категория для генерации"></select>
-      <input id="genCount" type="number" min="1" max="200" value="20" aria-label="Сколько тейков сгенерировать" />
-      <input id="genKeyInput" type="password" autocomplete="off" placeholder="Ключ PlusVibe, сохраняется только в этом браузере" />
-      <label class="toggle-box" for="genOnlyNew" style="margin-bottom:8px;">
-        <input type="checkbox" id="genOnlyNew" />
-        <span>Играть только по новым сгенерированным тейкам</span>
-      </label>
-      <div class="gen-row">
-        <button class="primary" id="genBtn" type="button">Сгенерировать</button>
+    <div class="gen-box" id="genBox">
+      <button class="gen-toggle" id="genToggleBtn" type="button" aria-expanded="false" aria-controls="genBody">
+        <span class="gen-title">Новые тейки</span>
+        <span class="gen-toggle-hint" id="genToggleHint">Развернуть</span>
+      </button>
+      <div class="gen-body" id="genBody" hidden>
+        <select id="genCatSelect" aria-label="Категория для генерации"></select>
+        <input id="genCount" type="number" min="1" max="200" value="20" aria-label="Сколько тейков сгенерировать" />
+        <input id="genKeyInput" type="password" autocomplete="off" placeholder="Ключ PlusVibe, сохраняется только в этом браузере" />
+        <label class="toggle-box" for="genOnlyNew" style="margin-bottom:8px;">
+          <input type="checkbox" id="genOnlyNew" />
+          <span>Играть только по новым сгенерированным тейкам</span>
+        </label>
+        <label class="gen-label" for="genBasePrompt">Базовый промпт</label>
+        <textarea id="genBasePrompt" aria-label="Базовый промпт генерации тейков"></textarea>
+        <div class="gen-row">
+          <button id="genResetPromptBtn" type="button">Вернуть базовый промпт</button>
+        </div>
+        <label class="gen-label" for="genExtraPrompt">Своё дополнение к промпту</label>
+        <textarea id="genExtraPrompt" aria-label="Дополнительный промпт" placeholder="Например: только тейки по «Наруто» или только фильмы ужасов."></textarea>
+        <div class="gen-row">
+          <button class="primary" id="genBtn" type="button">Сгенерировать</button>
+        </div>
       </div>
       <div class="gen-status" id="genStatus">Выбери категорию и количество. Новые тейки сохраняются в базе страницы и остаются для следующих игр, пока их не пропустят.</div>
     </div>
@@ -2985,8 +3038,18 @@
       deleted: "nazovi-deleted-takes",
       key: "nazovi-plusvibe-key",
       onlyNew: "nazovi-gen-only-new",
-      toggles: "nazovi-cat-toggles"
+      toggles: "nazovi-cat-toggles",
+      basePrompt: "nazovi-base-prompt",
+      extraPrompt: "nazovi-extra-prompt",
+      genOpen: "nazovi-gen-open"
     };
+    const DEFAULT_BASE_PROMPT = [
+      "Ты пишешь тейки для русской игры «Назови N».",
+      "Каждый тейк — одна короткая фраза на русском, начинается с «Назови».",
+      "Тейк должен просить назвать несколько пунктов, как в примерах.",
+      "Не повторяй уже существующие тейки и не повторяйся внутри ответа.",
+      "Верни только JSON вида {\"takes\":[\"Назови ...\"]} без пояснений."
+    ].join("\n");
     const skipTakeBtn = document.getElementById("skipTakeBtn");
     const pendingBox = document.getElementById("pendingBox");
     const pendingCountEl = document.getElementById("pendingCount");
@@ -2997,6 +3060,12 @@
     const genOnlyNew = document.getElementById("genOnlyNew");
     const genBtn = document.getElementById("genBtn");
     const genStatusEl = document.getElementById("genStatus");
+    const genToggleBtn = document.getElementById("genToggleBtn");
+    const genToggleHint = document.getElementById("genToggleHint");
+    const genBody = document.getElementById("genBody");
+    const genBasePrompt = document.getElementById("genBasePrompt");
+    const genExtraPrompt = document.getElementById("genExtraPrompt");
+    const genResetPromptBtn = document.getElementById("genResetPromptBtn");
     const generatedBankEl = document.getElementById("generated-bank");
     const takesDbStateEl = document.getElementById("takes-db-state");
     const TAKES_API = "https://wolvix-ai-pro.ru/api/nazovi_takes.php";
@@ -3369,22 +3438,39 @@
       return list.map((item) => String(item || "").trim()).filter(Boolean);
     }
 
+    function setGenPanelOpen(open) {
+      genBody.hidden = !open;
+      genToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      genToggleHint.textContent = open ? "Свернуть" : "Развернуть";
+      localStorage.setItem(TAKE_STORE.genOpen, open ? "1" : "0");
+    }
+
+    function loadPromptFields() {
+      const savedBase = localStorage.getItem(TAKE_STORE.basePrompt);
+      genBasePrompt.value = savedBase && savedBase.trim() ? savedBase : DEFAULT_BASE_PROMPT;
+      genExtraPrompt.value = localStorage.getItem(TAKE_STORE.extraPrompt) || "";
+      setGenPanelOpen(localStorage.getItem(TAKE_STORE.genOpen) === "1");
+    }
+
     function buildTakePrompt(categoryTitle, count, existing) {
       const sample = existing.slice(0, 8).map((item) => "- " + item).join("\n");
       const avoid = existing.slice(-40).map((item) => "- " + item).join("\n");
-      return [
-        "Ты пишешь тейки для русской игры «Назови N».",
+      const base = (genBasePrompt.value || "").trim() || DEFAULT_BASE_PROMPT;
+      const extra = (genExtraPrompt.value || "").trim();
+      const parts = [
+        base,
         "Категория: " + categoryTitle + ".",
         "Сгенерируй ровно " + count + " новых тейков.",
-        "Каждый тейк — одна короткая фраза на русском, начинается с «Назови».",
-        "Тейк должен просить назвать несколько пунктов, как в примерах.",
-        "Не повторяй уже существующие тейки и не повторяйся внутри ответа.",
-        "Верни только JSON вида {\"takes\":[\"Назови ...\"]} без пояснений.",
         "Примеры стиля:",
         sample || "- Назови виды сыра.",
         "Уже есть, их нельзя повторять:",
         avoid || "- нет"
-      ].join("\n");
+      ];
+      if (extra) {
+        parts.push("Дополнительное задание:");
+        parts.push(extra);
+      }
+      return parts.join("\n");
     }
 
     async function requestTakeBatch(apiKey, categoryTitle, count, existing) {
@@ -3415,6 +3501,23 @@
         : "";
       return parseGeneratedTakes(content);
     }
+
+    genToggleBtn.addEventListener("click", () => {
+      setGenPanelOpen(genBody.hidden);
+    });
+
+    genBasePrompt.addEventListener("input", () => {
+      localStorage.setItem(TAKE_STORE.basePrompt, genBasePrompt.value);
+    });
+
+    genExtraPrompt.addEventListener("input", () => {
+      localStorage.setItem(TAKE_STORE.extraPrompt, genExtraPrompt.value);
+    });
+
+    genResetPromptBtn.addEventListener("click", () => {
+      genBasePrompt.value = DEFAULT_BASE_PROMPT;
+      localStorage.setItem(TAKE_STORE.basePrompt, DEFAULT_BASE_PROMPT);
+    });
 
     genKeyInput.addEventListener("change", () => {
       localStorage.setItem(TAKE_STORE.key, genKeyInput.value.trim());
@@ -3480,6 +3583,7 @@
     });
 
     loadTakeState();
+    loadPromptFields();
     fillGenCategories();
     renderPending();
     render();

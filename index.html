@@ -170,6 +170,12 @@
       margin: 4px 0 6px;
     }
     .gen-body[hidden] { display: none; }
+    .gen-note {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
     .gen-status {
       margin-top: 8px;
       font-size: 0.84rem;
@@ -985,7 +991,10 @@
                           а не только в браузере. Живая база:
                           https://wolvix-ai-pro.ru/api/nazovi_takes.php
                           Снимок рядом со страницей: takes-bank.json
-                          Пропущенные и удалённые тейки тоже пишутся туда.
+                          Пропущенные и удалённые тейки тоже пишутся туда
+                          и остаются в базе даже после удаления из игры.
+                          Генерация новых тейков получает этот список и не
+                          должна повторять пропущенные или похожие вопросы.
                           localStorage остаётся запасной копией. Категория с
                           новыми тейками включается сама.
                           Блок "Новые тейки" сворачивается. Базовый промпт
@@ -1163,6 +1172,8 @@
       политика браузера, обходится только https или localhost.
 
   ИСТОРИЯ
+    2026-12-21  Пропущенные и удалённые тейки остаются в базе. Генерация
+                получает этот список и не повторяет их.
     2026-12-21  Блок новых тейков сворачивается. Базовый промпт виден и
                 редактируется, есть своё дополнение и кнопка вернуть базовый
                 промпт.
@@ -1248,6 +1259,7 @@
         </div>
         <label class="gen-label" for="genExtraPrompt">Своё дополнение к промпту</label>
         <textarea id="genExtraPrompt" aria-label="Дополнительный промпт" placeholder="Например: только тейки по «Наруто» или только фильмы ужасов."></textarea>
+        <p class="gen-note">Пропущенные и удалённые тейки остаются в базе. Следующая генерация учитывает их и не повторяет.</p>
         <div class="gen-row">
           <button class="primary" id="genBtn" type="button">Сгенерировать</button>
         </div>
@@ -3118,6 +3130,7 @@
         animeToggle.checked = !!toggles.anime;
         subcultureOnlyToggle.checked = !!toggles.subcultureOnly;
       }
+      keepRejectedTakesInBank();
       restoreGeneratedCategories();
     }
 
@@ -3161,9 +3174,7 @@
           changed = true;
         }
       });
-      Object.keys(generatedBank).forEach((title) => {
-        generatedBank[title] = (generatedBank[title] || []).filter((text) => !deletedTakes.includes(takeId(title, text)));
-      });
+      keepRejectedTakesInBank();
       return changed;
     }
 
@@ -3252,6 +3263,57 @@
     function isBlockedTake(cat, text) {
       const id = takeId(cat, text);
       return pendingDeletes.includes(id) || deletedTakes.includes(id);
+    }
+
+    function takeParts(id) {
+      const splitAt = String(id || "").indexOf("\n");
+      if (splitAt < 0) return null;
+      return { cat: id.slice(0, splitAt), text: id.slice(splitAt + 1) };
+    }
+
+    function isBaseTake(categoryTitle, text) {
+      const base = allBaseCategories().find((cat) => cat.title === categoryTitle);
+      if (!base) return false;
+      const key = String(text || "").toLowerCase();
+      return (base.items || []).some((item) => String(item).toLowerCase() === key);
+    }
+
+    function rejectedTakesFor(categoryTitle) {
+      const seen = new Set();
+      const out = [];
+      [...pendingDeletes, ...deletedTakes].forEach((id) => {
+        const parts = takeParts(id);
+        if (!parts || parts.cat !== categoryTitle || !parts.text) return;
+        const key = parts.text.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(parts.text);
+      });
+      return out;
+    }
+
+    function categoryKnownTakes(categoryTitle) {
+      const base = allBaseCategories().find((cat) => cat.title === categoryTitle);
+      const seen = new Set();
+      const out = [];
+      [...((base && base.items) || []), ...(generatedBank[categoryTitle] || []), ...rejectedTakesFor(categoryTitle)].forEach((text) => {
+        const key = String(text || "").toLowerCase();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        out.push(text);
+      });
+      return out;
+    }
+
+    function keepRejectedTakesInBank() {
+      [...pendingDeletes, ...deletedTakes].forEach((id) => {
+        const parts = takeParts(id);
+        if (!parts || !parts.cat || !parts.text) return;
+        if (isBaseTake(parts.cat, parts.text)) return;
+        if (!generatedBank[parts.cat]) generatedBank[parts.cat] = [];
+        const exists = generatedBank[parts.cat].some((item) => String(item).toLowerCase() === parts.text.toLowerCase());
+        if (!exists) generatedBank[parts.cat].push(parts.text);
+      });
     }
 
     function categoryItems(cat) {
@@ -3386,13 +3448,8 @@
     document.getElementById("deletePendingBtn").addEventListener("click", () => {
       pendingDeletes.forEach((id) => {
         if (!deletedTakes.includes(id)) deletedTakes.push(id);
-        const splitAt = id.indexOf("\n");
-        const cat = id.slice(0, splitAt);
-        const text = id.slice(splitAt + 1);
-        if (generatedBank[cat]) {
-          generatedBank[cat] = generatedBank[cat].filter((item) => item !== text);
-        }
       });
+      keepRejectedTakesInBank();
       pendingDeletes = [];
       saveGeneratedBank();
       renderPending();
@@ -3452,9 +3509,10 @@
       setGenPanelOpen(localStorage.getItem(TAKE_STORE.genOpen) === "1");
     }
 
-    function buildTakePrompt(categoryTitle, count, existing) {
+    function buildTakePrompt(categoryTitle, count, existing, rejected) {
       const sample = existing.slice(0, 8).map((item) => "- " + item).join("\n");
-      const avoid = existing.slice(-40).map((item) => "- " + item).join("\n");
+      const avoid = existing.map((item) => "- " + item).join("\n");
+      const skipped = (rejected || []).map((item) => "- " + item).join("\n");
       const base = (genBasePrompt.value || "").trim() || DEFAULT_BASE_PROMPT;
       const extra = (genExtraPrompt.value || "").trim();
       const parts = [
@@ -3466,6 +3524,10 @@
         "Уже есть, их нельзя повторять:",
         avoid || "- нет"
       ];
+      if (skipped) {
+        parts.push("Эти тейки уже пропускали или удаляли, потому что они не подошли. Не повторяй их и не пиши похожие по смыслу:");
+        parts.push(skipped);
+      }
       if (extra) {
         parts.push("Дополнительное задание:");
         parts.push(extra);
@@ -3473,7 +3535,7 @@
       return parts.join("\n");
     }
 
-    async function requestTakeBatch(apiKey, categoryTitle, count, existing) {
+    async function requestTakeBatch(apiKey, categoryTitle, count, existing, rejected) {
       const response = await fetch("https://plusvibeapi.ru/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -3487,7 +3549,7 @@
           reasoning_effort: "none",
           messages: [
             { role: "system", content: "Отвечай только валидным JSON без markdown." },
-            { role: "user", content: buildTakePrompt(categoryTitle, count, existing) }
+            { role: "user", content: buildTakePrompt(categoryTitle, count, existing, rejected) }
           ]
         })
       });
@@ -3543,13 +3605,16 @@
         return;
       }
       genBtn.disabled = true;
-      const known = new Set([...(base.items || []), ...(generatedBank[categoryTitle] || [])].map((item) => item.toLowerCase()));
+      keepRejectedTakesInBank();
+      const known = new Set(categoryKnownTakes(categoryTitle).map((item) => item.toLowerCase()));
       let added = 0;
       try {
         while (added < total) {
           const need = Math.min(20, total - added);
           setGenStatus("Генерирую " + (added + 1) + "–" + (added + need) + " из " + total + "…");
-          const batch = await requestTakeBatch(apiKey, categoryTitle, need, [...known]);
+          const existing = categoryKnownTakes(categoryTitle);
+          const rejected = rejectedTakesFor(categoryTitle);
+          const batch = await requestTakeBatch(apiKey, categoryTitle, need, existing, rejected);
           let fresh = 0;
           batch.forEach((item) => {
             const text = item.replace(/\s+/g, " ").trim();
